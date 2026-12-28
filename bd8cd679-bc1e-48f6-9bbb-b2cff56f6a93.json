@@ -1,0 +1,21 @@
+{
+  "pedido": "bd8cd679-bc1e-48f6-9bbb-b2cff56f6a93",
+  "carta": "sv08-057",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 129193,
+  "atualizadoEm": "2026-12-28T21:25:17.220Z",
+  "mercado": {
+    "centavos": 5980,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 5980,
+      "anuncios": 2
+    }
+  ]
+}
