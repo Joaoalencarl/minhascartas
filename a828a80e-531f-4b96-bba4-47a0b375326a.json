@@ -1,0 +1,10 @@
+{
+  "pedido": "a828a80e-531f-4b96-bba4-47a0b375326a",
+  "carta": "me01-183",
+  "status": "limite",
+  "mensagem": "O limite de consultas da Jornada Games acabou por enquanto. Tente mais tarde.",
+  "jornadaId": null,
+  "atualizadoEm": "2026-12-28T23:41:01.732Z",
+  "mercado": null,
+  "skus": []
+}
