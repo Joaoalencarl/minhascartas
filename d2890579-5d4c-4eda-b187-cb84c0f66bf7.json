@@ -1,0 +1,21 @@
+{
+  "pedido": "d2890579-5d4c-4eda-b187-cb84c0f66bf7",
+  "carta": "me01-183",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 130553,
+  "atualizadoEm": "2026-12-28T23:46:16.949Z",
+  "mercado": {
+    "centavos": 12000,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 12000,
+      "anuncios": 4
+    }
+  ]
+}
