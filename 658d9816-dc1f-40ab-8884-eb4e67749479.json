@@ -1,0 +1,35 @@
+{
+  "pedido": "658d9816-dc1f-40ab-8884-eb4e67749479",
+  "carta": "base1-4",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 110377,
+  "atualizadoEm": "2026-12-28T21:25:27.423Z",
+  "mercado": {
+    "centavos": 150000,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "lightly_played",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 649000,
+      "anuncios": 1
+    },
+    {
+      "condicao": "moderately_played",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 500000,
+      "anuncios": 1
+    },
+    {
+      "condicao": "damaged",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 150000,
+      "anuncios": 1
+    }
+  ]
+}
