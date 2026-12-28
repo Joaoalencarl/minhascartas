@@ -1,0 +1,35 @@
+{
+  "pedido": "94d4b64f-17b2-45a7-8f1d-89b2f3466f12",
+  "carta": "me01-001",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 130371,
+  "atualizadoEm": "2026-12-28T21:25:22.007Z",
+  "mercado": {
+    "centavos": 35,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "EN",
+      "acabamento": "normal",
+      "menorCentavos": 50,
+      "anuncios": 2
+    },
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "normal",
+      "menorCentavos": 35,
+      "anuncios": 12
+    },
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "reverse_holo",
+      "menorCentavos": 67,
+      "anuncios": 5
+    }
+  ]
+}
