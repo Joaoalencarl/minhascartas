@@ -1,0 +1,21 @@
+{
+  "pedido": "efc93b93-71cc-4ff0-84d7-90824e51eb1f",
+  "carta": "sv02-097",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 127239,
+  "atualizadoEm": "2026-12-28T23:41:01.725Z",
+  "mercado": {
+    "centavos": 50,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "lightly_played",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 50,
+      "anuncios": 1
+    }
+  ]
+}
