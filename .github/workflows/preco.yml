@@ -1,0 +1,33 @@
+name: Consultar preço
+
+on:
+  workflow_dispatch:
+    inputs:
+      pedido:
+        description: UUID do pedido
+        required: true
+        type: string
+      carta:
+        description: Id da carta no TCGdex, como sv03.5-199
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  preco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # grava o resultado no branch "precos"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Consultar a Jornada Games
+        run: node scripts/preco.mjs
+        env:
+          PEDIDO: ${{ inputs.pedido }}
+          CARTA: ${{ inputs.carta }}
+          JORNADA_API_KEY: ${{ secrets.JORNADA_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}

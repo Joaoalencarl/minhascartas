@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://assets.tcgdex.net; connect-src 'self' https://api.github.com https://api.tcgdex.net https://economia.awesomeapi.com.br; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel da loja</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f3d44">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/admin.css">
+<script type="module" src="js/admin.js"></script>
+</head>
+<body class="pagina-admin">
+
+<svg class="icones" aria-hidden="true" width="0" height="0">
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.3 10.5v5.5M13.7 10.5v5.5"/></symbol>
+</svg>
+
+<noscript><p class="recado" data-tom="erro">Ative o JavaScript do navegador para usar o painel.</p></noscript>
+
+<main class="tela tela-estreita" data-testid="tela-configurar" hidden>
+  <h1>Preparar este aparelho</h1>
+  <p>O painel grava as cartas no seu GitHub. Para isso ele precisa de um token, uma chave que você cria uma vez.</p>
+  <ol class="passo-a-passo">
+    <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Abra a página de tokens do GitHub</a>, dê um nome (por exemplo, Loja) e escolha a validade.</li>
+    <li>Em <b lang="en">Repository access</b>, marque <b lang="en">Only select repositories</b> e escolha só <b>minhascartas</b>.</li>
+    <li>Em <b lang="en">Permissions</b>, adicione <b lang="en">Contents</b> e <b lang="en">Actions</b> e deixe as duas em <b lang="en">Read and write</b>.</li>
+    <li>Toque em <b lang="en">Generate token</b>, copie e cole aqui.</li>
+  </ol>
+  <form id="form-configurar" novalidate>
+    <input type="text" name="usuario" value="vendedor" autocomplete="username" readonly hidden>
+    <div class="campo">
+      <label for="cfg-token">Token do GitHub</label>
+      <input id="cfg-token" data-testid="cfg-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" required>
+    </div>
+    <div class="campo">
+      <label for="cfg-senha">Crie uma senha para o painel</label>
+      <input id="cfg-senha" data-testid="cfg-senha" type="password" autocomplete="new-password" minlength="10" required aria-describedby="cfg-senha-ajuda">
+      <p class="ajuda" id="cfg-senha-ajuda">Use 10 caracteres ou mais. O token fica guardado só neste aparelho, trancado por esta senha.</p>
+    </div>
+    <div class="campo">
+      <label for="cfg-senha2">Repita a senha</label>
+      <input id="cfg-senha2" data-testid="cfg-senha2" type="password" autocomplete="new-password" minlength="10" required>
+    </div>
+    <p class="recado" data-testid="cfg-erro" data-tom="erro" role="alert" hidden></p>
+    <button type="submit" class="botao botao-largo" data-testid="cfg-salvar">Salvar e entrar</button>
+  </form>
+</main>
+
+<main class="tela tela-estreita" data-testid="tela-entrar" hidden>
+  <h1>Painel da loja</h1>
+  <form id="form-entrar" novalidate>
+    <input type="text" name="usuario" value="vendedor" autocomplete="username" readonly hidden>
+    <div class="campo">
+      <label for="entrar-senha">Senha</label>
+      <input id="entrar-senha" data-testid="entrar-senha" type="password" autocomplete="current-password" required>
+    </div>
+    <p class="recado" data-testid="entrar-erro" data-tom="erro" role="alert" hidden></p>
+    <button type="submit" class="botao botao-largo" data-testid="entrar-botao">Entrar</button>
+  </form>
+  <div class="esquecer">
+    <button type="button" class="botao-texto" data-testid="entrar-esquecer">Esqueci a senha</button>
+    <p class="ajuda">Ela não pode ser recuperada. Você apaga o acesso deste aparelho e cola um token novo. As cartas continuam na loja.</p>
+  </div>
+  <p><a class="link-solto" href="./">Voltar para a loja</a></p>
+</main>
+
+<div data-testid="tela-painel" hidden>
+  <header class="painel-topo">
+    <div class="largura painel-linha">
+      <h1>Painel da loja</h1>
+      <a class="link-solto" href="./" target="_blank" rel="noopener">Ver loja</a>
+      <button type="button" class="botao-texto" data-testid="sair">Sair</button>
+    </div>
+    <div class="largura abas" role="tablist" aria-label="Seções do painel">
+      <button type="button" role="tab" id="aba-cadastrar" data-testid="aba-cadastrar" aria-controls="painel-cadastrar" aria-selected="true">Cadastrar</button>
+      <button type="button" role="tab" id="aba-estoque" data-testid="aba-estoque" aria-controls="painel-estoque" aria-selected="false">Estoque</button>
+      <button type="button" role="tab" id="aba-loja" data-testid="aba-loja" aria-controls="painel-loja" aria-selected="false">Loja</button>
+    </div>
+  </header>
+
+  <main class="largura painel-corpo">
+    <section id="painel-cadastrar" role="tabpanel" aria-labelledby="aba-cadastrar">
+      <div class="procura">
+        <h2>Qual carta você vai vender?</h2>
+        <form id="form-busca" class="procura-form" role="search" novalidate>
+          <label class="so-leitor" for="cad-busca">Nome ou número impresso na carta</label>
+          <div class="busca">
+            <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
+            <input id="cad-busca" data-testid="cad-busca" type="search" placeholder="Nome ou número" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="cad-ajuda">
+          </div>
+          <button type="submit" class="botao" data-testid="cad-buscar">Buscar</button>
+        </form>
+        <p class="ajuda" id="cad-ajuda">Digite o nome ou o número no canto da carta, como 199/165.</p>
+        <p class="recado" data-testid="cad-status" data-tom="info" role="status" hidden></p>
+        <ul class="resultados" data-testid="cad-resultados" aria-label="Cartas encontradas"></ul>
+      </div>
+
+      <form class="cadastro" data-testid="cad-form" novalidate hidden>
+        <div class="cad-carta">
+          <span class="figura"><img data-testid="cad-imagem" alt="" width="245" height="337" decoding="async"></span>
+          <div>
+            <h2 data-testid="cad-nome"></h2>
+            <p data-testid="cad-colecao"></p>
+          </div>
+        </div>
+
+        <div class="cad-versao">
+          <div class="campo">
+            <label for="cad-idioma">Idioma</label>
+            <select id="cad-idioma" data-testid="cad-idioma">
+              <option value="PT">Português</option>
+              <option value="EN">Inglês</option>
+              <option value="JP">Japonês</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="cad-acabamento">Acabamento</label>
+            <select id="cad-acabamento" data-testid="cad-acabamento">
+              <option value="normal">Normal</option>
+              <option value="holo">Holo</option>
+              <option value="reverse_holo">Reverse Holo</option>
+              <option value="pokeball">Poké Ball</option>
+              <option value="masterball">Master Ball</option>
+              <option value="first_edition">1ª edição</option>
+            </select>
+          </div>
+        </div>
+
+        <section class="referencia" aria-labelledby="ref-titulo">
+          <div class="ref-topo">
+            <h3 id="ref-titulo">Estado e preço de referência</h3>
+            <p id="ref-ajuda">Toque no estado da sua carta para usar o preço.</p>
+          </div>
+          <p class="ref-status" data-testid="ref-status" data-tom="info" role="status"></p>
+          <div class="ref-tabela" data-testid="ref-tabela" role="radiogroup" aria-labelledby="ref-titulo" aria-describedby="ref-ajuda"></div>
+          <div class="ref-acoes">
+            <button type="button" class="botao-texto" data-testid="ref-atualizar">Atualizar preços</button>
+            <a class="link-solto" data-testid="ref-liga" href="https://www.ligapokemon.com.br/" target="_blank" rel="noopener noreferrer">Ver na Liga</a>
+          </div>
+          <div class="campo campo-linha">
+            <label for="cad-nm-manual">Preço NM que você encontrou
+              <span class="ajuda">Opcional. Recalcula a tabela.</span></label>
+            <span class="dinheiro"><span aria-hidden="true">R$</span><input id="cad-nm-manual" data-testid="cad-nm-manual" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></span>
+          </div>
+        </section>
+
+        <div class="cad-venda">
+          <div class="campo campo-preco">
+            <label for="cad-preco">Seu preço</label>
+            <span class="dinheiro"><span aria-hidden="true">R$</span><input id="cad-preco" data-testid="cad-preco" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required></span>
+          </div>
+          <div class="campo">
+            <label for="cad-quantidade">Quantidade</label>
+            <input id="cad-quantidade" data-testid="cad-quantidade" type="number" inputmode="numeric" min="0" max="999" step="1" value="1" autocomplete="off" required>
+          </div>
+          <div class="campo campo-inteiro">
+            <label for="cad-observacao">Observação para o comprador</label>
+            <textarea id="cad-observacao" data-testid="cad-observacao" rows="2" maxlength="500" placeholder="Ex.: marca leve no canto superior"></textarea>
+          </div>
+        </div>
+
+        <div class="cad-pe">
+          <p class="recado" data-testid="cad-erro" data-tom="erro" role="alert" hidden></p>
+          <div class="cad-botoes">
+            <button type="button" class="botao botao-claro" data-testid="cad-cancelar">Cancelar</button>
+            <button type="submit" class="botao" data-testid="cad-salvar">Salvar carta</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section id="painel-estoque" role="tabpanel" aria-labelledby="aba-estoque" hidden>
+      <div class="est-topo">
+        <div class="busca">
+          <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
+          <label class="so-leitor" for="est-busca">Buscar no estoque</label>
+          <input id="est-busca" data-testid="est-busca" type="search" placeholder="Buscar no estoque" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        </div>
+        <p class="est-resumo" data-testid="est-resumo" role="status"></p>
+      </div>
+      <ul class="est-lista" data-testid="est-lista" aria-label="Cartas cadastradas"></ul>
+      <div class="vazio" data-testid="est-vazio" hidden>
+        <span class="vazio-bolso" aria-hidden="true"></span>
+        <h2>Nenhuma carta por aqui</h2>
+        <p>Use a aba Cadastrar para colocar cartas à venda ou mude a busca.</p>
+      </div>
+    </section>
+
+    <section id="painel-loja" role="tabpanel" aria-labelledby="aba-loja" hidden>
+      <form class="loja-form" data-testid="loja-form" novalidate>
+        <h2>Dados da loja</h2>
+        <div class="campo">
+          <label for="loja-campo-nome">Nome da loja</label>
+          <input id="loja-campo-nome" data-testid="loja-campo-nome" type="text" autocomplete="off" maxlength="60" required>
+        </div>
+        <div class="campo">
+          <label for="loja-campo-whatsapp">WhatsApp com DDD</label>
+          <input id="loja-campo-whatsapp" data-testid="loja-campo-whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" aria-describedby="loja-whatsapp-ajuda">
+          <p class="ajuda" id="loja-whatsapp-ajuda">É para onde vão os pedidos. O número fica visível para quem visita a loja.</p>
+        </div>
+        <div class="campo">
+          <label for="loja-campo-descricao">Descrição</label>
+          <textarea id="loja-campo-descricao" data-testid="loja-campo-descricao" rows="2" maxlength="300" placeholder="Ex.: entrego em mãos no centro ou envio pelos Correios"></textarea>
+        </div>
+        <fieldset class="percentuais">
+          <legend>Quanto vale cada estado</legend>
+          <p class="ajuda" id="pct-ajuda">Porcentagem do preço NM. Vale quando não há anúncio da carta naquele estado.</p>
+          <div class="pct-linha">
+            <label data-estado="NM"><span class="estado" data-estado="NM">NM</span><input data-testid="loja-pct-NM" type="number" inputmode="numeric" min="1" max="200" step="1" value="100" aria-label="NM, em porcentagem" aria-describedby="pct-ajuda"></label>
+            <label data-estado="SP"><span class="estado" data-estado="SP">SP</span><input data-testid="loja-pct-SP" type="number" inputmode="numeric" min="1" max="200" step="1" value="85" aria-label="SP, em porcentagem" aria-describedby="pct-ajuda"></label>
+            <label data-estado="MP"><span class="estado" data-estado="MP">MP</span><input data-testid="loja-pct-MP" type="number" inputmode="numeric" min="1" max="200" step="1" value="70" aria-label="MP, em porcentagem" aria-describedby="pct-ajuda"></label>
+            <label data-estado="HP"><span class="estado" data-estado="HP">HP</span><input data-testid="loja-pct-HP" type="number" inputmode="numeric" min="1" max="200" step="1" value="50" aria-label="HP, em porcentagem" aria-describedby="pct-ajuda"></label>
+            <label data-estado="D"><span class="estado" data-estado="D">D</span><input data-testid="loja-pct-D" type="number" inputmode="numeric" min="1" max="200" step="1" value="30" aria-label="D, em porcentagem" aria-describedby="pct-ajuda"></label>
+          </div>
+        </fieldset>
+        <p class="recado" data-testid="loja-erro" data-tom="erro" role="alert" hidden></p>
+        <button type="submit" class="botao" data-testid="loja-salvar">Salvar dados da loja</button>
+      </form>
+
+      <section class="jornada" aria-labelledby="jornada-titulo">
+        <h2 id="jornada-titulo">Preços da Jornada Games</h2>
+        <p>A chave da Jornada fica guardada no GitHub, nunca neste painel.</p>
+        <ol class="passo-a-passo">
+          <li><a href="https://github.com/Joaoalencarl/minhascartas/settings/secrets/actions" target="_blank" rel="noopener noreferrer">Abra os segredos do repositório</a> e toque em <b lang="en">New repository secret</b>.</li>
+          <li>Em <b lang="en">Name</b>, escreva <code>JORNADA_API_KEY</code>. Em <b lang="en">Secret</b>, cole a chave e salve.</li>
+        </ol>
+        <p class="ajuda">Sem a chave, o cadastro continua funcionando com uma estimativa internacional.</p>
+      </section>
+    </section>
+  </main>
+</div>
+
+<dialog class="janela confirmar" data-testid="confirmar" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
+  <h2 id="confirmar-titulo">Excluir esta carta?</h2>
+  <p id="confirmar-texto">Ela sai da loja e do estoque. Não dá para desfazer.</p>
+  <div class="cad-botoes">
+    <button type="button" class="botao botao-claro" data-testid="confirmar-nao">Cancelar</button>
+    <button type="button" class="botao botao-perigo" data-testid="confirmar-sim">Excluir</button>
+  </div>
+</dialog>
+
+<div class="aviso" data-testid="aviso" role="status" hidden></div>
+
+<template id="tpl-resultado">
+  <li>
+    <button type="button" class="resultado" data-testid="resultado">
+      <span class="figura"><img data-testid="resultado-imagem" alt="" width="245" height="337" loading="lazy" decoding="async"></span>
+      <span class="resultado-nome" data-testid="resultado-nome"></span>
+      <span class="resultado-colecao" data-testid="resultado-colecao"></span>
+      <span class="resultado-numero" data-testid="resultado-numero"></span>
+    </button>
+  </li>
+</template>
+
+<template id="tpl-ref">
+  <label class="ref-linha" data-testid="ref-linha">
+    <input class="so-leitor" type="radio" name="estado">
+    <span class="ref-estado" data-testid="ref-estado"></span>
+    <span class="ref-meio">
+      <span class="ref-descricao" data-testid="ref-descricao"></span>
+      <span class="ref-fonte" data-testid="ref-fonte"></span>
+    </span>
+    <span class="ref-preco" data-testid="ref-preco"></span>
+  </label>
+</template>
+
+<template id="tpl-estoque">
+  <li class="est-item" data-testid="est-item">
+    <span class="figura"><img data-testid="est-imagem" alt="" width="245" height="337" loading="lazy" decoding="async"></span>
+    <div class="est-texto">
+      <p class="est-nome" data-testid="est-nome"></p>
+      <p class="est-detalhes" data-testid="est-detalhes"></p>
+      <p class="est-valores"><span class="est-preco" data-testid="est-preco"></span> <span class="est-quantidade" data-testid="est-quantidade"></span></p>
+    </div>
+    <div class="est-acoes">
+      <button type="button" class="botao botao-claro" data-testid="est-editar">Editar</button>
+      <button type="button" class="botao botao-claro" data-testid="est-vendida">Marcar vendida</button>
+      <button type="button" class="botao-icone" data-testid="est-excluir" aria-label="Excluir"><svg class="icone" aria-hidden="true"><use href="#i-lixo"/></svg></button>
+    </div>
+  </li>
+</template>
+
+</body>
+</html>

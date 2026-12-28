@@ -1,0 +1,45 @@
+import { ESTADOS } from './dominio.js';
+import { normalizar } from './texto.js';
+
+const ORDEM_ESTADO = new Map(ESTADOS.map((e, i) => [e.sigla, i]));
+const colacao = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+const porNome = (a, b) => colacao.compare(a.nome, b.nome) || colacao.compare(a.numero, b.numero);
+
+const ORDENS = {
+  recentes: (a, b) => b.criadoEm.localeCompare(a.criadoEm) || porNome(a, b),
+  'menor-preco': (a, b) => a.precoCentavos - b.precoCentavos || porNome(a, b),
+  'maior-preco': (a, b) => b.precoCentavos - a.precoCentavos || porNome(a, b),
+  nome: porNome,
+  estado: (a, b) => ORDEM_ESTADO.get(a.estado) - ORDEM_ESTADO.get(b.estado) || porNome(a, b),
+};
+
+/** Todas as palavras precisam aparecer no nome, número ou coleção. */
+export function combinaBusca(carta, busca) {
+  const palavras = normalizar(busca).split(' ').filter(Boolean);
+  if (!palavras.length) return true;
+  const alvo = normalizar(`${carta.nome} ${carta.numero} ${carta.colecao} ${carta.carta}`);
+  return palavras.every((p) => alvo.includes(p));
+}
+
+export function filtrar(cartas, { busca = '', colecao = '', estado = '', idioma = '' } = {}) {
+  return cartas.filter(
+    (c) =>
+      (!colecao || chaveColecao(c) === colecao) &&
+      (!estado || c.estado === estado) &&
+      (!idioma || c.idioma === idioma) &&
+      combinaBusca(c, busca),
+  );
+}
+
+export function ordenar(cartas, criterio) {
+  const comparar = Object.hasOwn(ORDENS, criterio) ? ORDENS[criterio] : ORDENS.recentes;
+  return [...cartas].sort(comparar);
+}
+
+export const chaveColecao = (carta) => carta.colecaoId || carta.colecao;
+
+/** Coleções presentes na vitrine, em ordem alfabética: [{valor, nome}]. */
+export function colecoesDe(cartas) {
+  const mapa = new Map(cartas.filter(chaveColecao).map((c) => [chaveColecao(c), c.colecao || c.colecaoId]));
+  return [...mapa].map(([valor, nome]) => ({ valor, nome })).sort((a, b) => colacao.compare(a.nome, b.nome));
+}

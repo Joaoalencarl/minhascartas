@@ -1,0 +1,16 @@
+{
+  "name": "minhascartas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Loja pessoal de cartas Pokémon com negociação pelo WhatsApp",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "e2e": "playwright test",
+    "servir": "node scripts/servir.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}
