@@ -1,6 +1,12 @@
 {
   "nome": "Minhas Cartas",
-  "whatsapp": "",
+  "whatsapp": "5582988088922",
   "descricao": "",
-  "percentuais": { "NM": 100, "SP": 85, "MP": 70, "HP": 50, "D": 30 }
+  "percentuais": {
+    "NM": 100,
+    "SP": 85,
+    "MP": 70,
+    "HP": 50,
+    "D": 30
+  }
 }
