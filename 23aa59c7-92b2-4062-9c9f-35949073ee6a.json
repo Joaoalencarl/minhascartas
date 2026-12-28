@@ -1,0 +1,21 @@
+{
+  "pedido": "23aa59c7-92b2-4062-9c9f-35949073ee6a",
+  "carta": "svp-075",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 126991,
+  "atualizadoEm": "2026-12-28T23:30:57.141Z",
+  "mercado": {
+    "centavos": 18000,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "EN",
+      "acabamento": "holo",
+      "menorCentavos": 18000,
+      "anuncios": 1
+    }
+  ]
+}
