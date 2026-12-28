@@ -1,0 +1,21 @@
+{
+  "pedido": "0e939859-9e6b-4cf2-9bfb-611d6861d5e8",
+  "carta": "swshp-SWSH136",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 123057,
+  "atualizadoEm": "2026-12-28T23:42:01.514Z",
+  "mercado": {
+    "centavos": 2990,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "normal",
+      "menorCentavos": 2990,
+      "anuncios": 5
+    }
+  ]
+}
