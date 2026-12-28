@@ -1,4 +1,23 @@
 {
   "versao": 1,
-  "cartas": []
+  "cartas": [
+    {
+      "id": "f59ce1c0-a026-4669-a681-2b2fe4825d82",
+      "carta": "svp-075",
+      "nome": "Mimikyu",
+      "numero": "075",
+      "colecao": "SVP Black Star Promos",
+      "colecaoId": "svp",
+      "raridade": "Promo",
+      "imagem": "https://assets.tcgdex.net/pt/sv/svp/075",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "estado": "NM",
+      "precoCentavos": 18000,
+      "quantidade": 1,
+      "observacao": "",
+      "criadoEm": "2026-12-28T23:31:28.731Z",
+      "atualizadoEm": "2026-12-28T23:31:28.731Z"
+    }
+  ]
 }
