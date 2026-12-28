@@ -8,8 +8,8 @@ import { ARQUIVO_CARTAS, ARQUIVO_LOJA } from './config.js';
 import { LOJA_PADRAO, validarCartas, validarLoja } from './dominio.js';
 import { comEspera, mostrarRecado, pegar } from './dom.js';
 import { criarGithub, ErroGithub } from './github.js';
+import { validarToken } from './token.js';
 
-const TOKEN = /^[A-Za-z0-9_]{20,255}$/;
 const TELAS = ['tela-configurar', 'tela-entrar', 'tela-painel'];
 const ABAS = ['cadastrar', 'estoque', 'loja'];
 const armazenamento = criarArmazenamento();
@@ -25,8 +25,16 @@ const painel = {
   /** Grava cartas.json reaplicando `mudar` sobre a versão mais nova. Uma gravação por vez. */
   gravarCartas: (mudar, mensagem) =>
     emFila(async () => {
-      painel.cartas = validarCartas(await painel.github.atualizarJson(ARQUIVO_CARTAS, mudar, mensagem));
-      estoque.desenhar();
+      let lido = null;
+      try {
+        lido = await painel.github.atualizarJson(ARQUIVO_CARTAS, (json) => mudar((lido = json)), mensagem);
+      } finally {
+        // Mesmo recusada, a gravação leu a versão nova: o Estoque precisa mostrá-la para a carta ser reaberta.
+        if (Array.isArray(lido?.cartas)) {
+          painel.cartas = validarCartas(lido);
+          estoque.desenhar();
+        }
+      }
     }),
   gravarLoja: (mudar, mensagem) =>
     emFila(async () => {
@@ -91,9 +99,8 @@ function sair() {
 // --------------------------------------------------------------- acesso
 
 async function configurar() {
-  const token = pegar('cfg-token').value.trim();
+  const token = validarToken(pegar('cfg-token').value.trim());
   const senha = pegar('cfg-senha').value;
-  if (!TOKEN.test(token)) throw new Error('Cole o token do GitHub inteiro. Ele começa com github_pat_.');
   if (senha.length < SENHA_MINIMA) throw new Error(`Use uma senha com ${SENHA_MINIMA} caracteres ou mais.`);
   if (senha !== pegar('cfg-senha2').value) throw new Error('As duas senhas estão diferentes.');
   await criarGithub({ token }).verificar();
@@ -106,7 +113,7 @@ async function configurar() {
 async function entrar() {
   const senha = pegar('entrar-senha').value;
   if (!senha) throw new Error('Digite sua senha.');
-  await abrirPainel(await decifrar(armazenamento.ler('cofre'), senha));
+  await abrirPainel(validarToken(await decifrar(armazenamento.ler('cofre'), senha)));
 }
 
 function ligarFormulario(idForm, idBotao, idErro, tarefa) {

@@ -124,7 +124,11 @@ export async function consultarJornada(carta, { chave, buscar = fetch, esperar =
     const { skus, ignorados } = normalizarSkus(precos?.skus);
     const mercado = centavos(preco?.amount) ? { centavos: preco.amount, tipo: preco.kind === 'reference' ? 'reference' : 'ask' } : null;
     const avisos = [];
-    if (!skus.length) avisos.push(mercado ? 'Sem anúncios ativos agora; o valor é o de mercado.' : 'A carta existe na Jornada Games, mas está sem anúncios e sem vendas.');
+    if (!skus.length) {
+      if (!mercado) avisos.push('A carta existe na Jornada Games, mas está sem anúncios e sem vendas.');
+      else if (mercado.tipo === 'reference') avisos.push('Sem anúncios ativos agora.');
+      else avisos.push('Há anúncios, mas nenhum em estado, idioma e acabamento que a loja reconhece.');
+    }
     if (iguais.length > 1) avisos.push(`Há ${iguais.length} versões com este código; confira se o preço é o da sua.`);
     return { status: 'ok', mensagem: avisos.join(' '), jornadaId: iguais[0].id, mercado, skus, ignorados };
   } catch (erro) {

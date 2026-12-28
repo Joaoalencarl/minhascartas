@@ -9,7 +9,7 @@ permissions: {}
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false # cancelar no meio pode deixar a publicação presa; a fila guarda só o push mais novo
 
 jobs:
   # Testes e pacote rodam em paralelo: salvar uma carta não espera um pelo outro.

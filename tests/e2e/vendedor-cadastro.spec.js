@@ -1,5 +1,5 @@
-import { test, expect, SENHA, conteudo, centavosDe, preencherDinheiro, escolher, imagemDe, esperarRecusa } from '../apoio/teste.js';
-import { CARTAS, JORNADA_COMPLETA, JORNADA_PARCIAL, semPreco } from '../apoio/dados.js';
+import { test, expect, SENHA, conteudo, centavosDe, preencherDinheiro, escolher, imagemDe, esperarRecusa, reais } from '../apoio/teste.js';
+import { CARTAS, JORNADA_COMPLETA, JORNADA_INVERTIDA, JORNADA_PARCIAL, JORNADA_SEM_NM, semPreco, sku } from '../apoio/dados.js';
 
 const JORNADA = /jornada/i;
 const CALCULADO = /calcul|%/i;
@@ -108,8 +108,58 @@ test.describe('tabela de referência', () => {
     });
   });
 
-  test('sem anúncio nenhum, usa o preço de mercado da Jornada', async ({ painel, mundo }) => {
-    mundo.responderPreco('sv03.5-199', { ...JORNADA_COMPLETA, skus: [] });
+  test('SP anunciado mais caro que NM: a linha SP é calculada e cita o anúncio', async ({ painel, mundo }) => {
+    mundo.responderPreco('sv03.5-199', JORNADA_INVERTIDA);
+    await painel.escolherCarta();
+    await painel.receberPreco();
+    await painel.esperarTabela({
+      NM: [210000, JORNADA], SP: [178500, CALCULADO], MP: [147000, CALCULADO], HP: [105000, CALCULADO], D: [63000, CALCULADO],
+    });
+    await expect(painel.linha('SP').getByTestId('ref-fonte')).toHaveText(/2\.990,00/);
+    await painel.tocar(painel.linha('SP'));
+    await expect.poll(() => centavosDe(painel.t('cad-preco'))).toBe(178500);
+  });
+
+  test('sem anúncio NM: o NM sai do melhor estado anunciado, nunca do mercado "ask"', async ({ painel, mundo }) => {
+    mundo.responderPreco('base1-4', JORNADA_SEM_NM);
+    await painel.escolherCarta('4/102', 'Charizard', '4');
+    await escolher(painel.t('cad-idioma'), 'PT', /\bPT\b|portugu/i);
+    await escolher(painel.t('cad-acabamento'), 'holo', /^holo/i);
+    await painel.receberPreco();
+    // NM = 649000 ÷ 0,85 = 763529,41; HP = metade disso = 381764,7.
+    await painel.esperarTabela({
+      NM: [763529, CALCULADO], SP: [649000, JORNADA], MP: [500000, JORNADA], HP: [381765, CALCULADO], D: [150000, JORNADA],
+    });
+    await expect(painel.linha('NM').getByTestId('ref-fonte')).toHaveText(/\bSP\b/);
+  });
+
+  test('só o mercado "ask", sem anúncio: ignora e cai na estimativa', async ({ painel, mundo }) => {
+    mundo.responderPreco('sv03.5-199', { ...JORNADA_COMPLETA, mercado: { centavos: 150000, tipo: 'ask' }, skus: [] });
+    await painel.escolherCarta();
+    await painel.receberPreco();
+    await painel.esperarTabela({ NM: [118800, ESTIMATIVA], SP: [100980], MP: [83160], HP: [59400], D: [35640] });
+  });
+
+  for (const [caso, skus] of [
+    ['MP barato no meio', [sku('near_mint', 140000), sku('moderately_played', 40000)]],
+    ['D mais caro que tudo', [sku('near_mint', 140000), sku('damaged', 200000)]],
+    ['tudo invertido', [sku('near_mint', 10000), sku('lightly_played', 20000), sku('moderately_played', 30000), sku('heavily_played', 40000), sku('damaged', 50000)]],
+    ['sem NM e invertido', [sku('lightly_played', 30000), sku('heavily_played', 90000)]],
+  ]) {
+    test(`a tabela nunca sobe de NM para D: ${caso}`, async ({ painel, mundo }) => {
+      mundo.responderPreco('sv03.5-199', { ...JORNADA_COMPLETA, skus });
+      await painel.escolherCarta();
+      await painel.receberPreco();
+      await expect(painel.linha('NM').getByTestId('ref-preco')).not.toHaveText(reais(118800)); // já saiu da estimativa
+      for (const estado of ['NM', 'SP', 'MP', 'HP', 'D']) {
+        await expect(painel.linha(estado).getByTestId('ref-preco')).toHaveText(/^R\$\s[\d.]+,\d\d$/);
+      }
+      await painel.conferirDescida();
+    });
+  }
+
+  test('sem anúncio nenhum, usa a última venda (mercado "reference")', async ({ painel, mundo }) => {
+    mundo.responderPreco('sv03.5-199', { ...JORNADA_COMPLETA, mercado: { centavos: 139000, tipo: 'reference' }, skus: [] });
     await painel.escolherCarta();
     await painel.receberPreco();
     await painel.esperarTabela({ NM: [139000], SP: [118150], MP: [97300], HP: [69500], D: [41700] });

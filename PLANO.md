@@ -32,8 +32,10 @@ Limites do plano grátis: catálogo 10/min e 300/dia; mercado 5/min e 100/dia. R
 
 ### Cálculo da tabela de estados
 Estados: `NM, SP, MP, HP, D` = `near_mint, lightly_played, moderately_played, heavily_played, damaged`.
-Para cada estado, nesta ordem: menor anúncio Jornada no mesmo idioma e acabamento (`fonte: "jornada"`) → NM de referência × percentual (`fonte: "calculado"`).
-NM de referência: anúncio NM no idioma e acabamento → NM no idioma, qualquer acabamento → preço de mercado Jornada → estimativa internacional (`fonte: "estimativa"`) → nenhum (vendedor digita o NM e a tabela calcula).
+NM de referência, nesta ordem: preço NM digitado pelo vendedor → anúncio NM no mesmo idioma e acabamento → anúncio do melhor estado disponível nessa versão ÷ seu percentual → anúncio NM de outro acabamento ou idioma, sempre rotulado → última venda (`reference`) → estimativa internacional → nenhum.
+O mercado `ask` nunca vira NM: é o menor anúncio de qualquer estado, muitas vezes o danificado (caso real: `base1-4`).
+Cada estado usa o menor anúncio da mesma versão; sem anúncio, NM de referência × percentual. A tabela **nunca sobe** de NM para D: anúncio mais caro que o estado melhor é descartado e citado na linha (caso real: `sv03.5-199`, SP acima de NM).
+Edição concorrente: grava só os campos alterados; carta excluída ou mesmo campo mudado nos dois lados é recusado sem perder o digitado.
 Percentuais padrão, editáveis: NM 100, SP 85, MP 70, HP 50, D 30. Dinheiro sempre em **centavos inteiros**.
 Há também o link "Ver na Liga" (`https://www.ligapokemon.com.br/?view=cards/search&card=<nome>`), aberto pelo vendedor. **Nunca** consultar a Liga ou a MyP por código: elas bloqueiam robôs.
 

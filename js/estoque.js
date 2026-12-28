@@ -1,4 +1,8 @@
 // Mudanças no cartas.json, sempre por id e sem tocar nas outras entradas (nem nas que este código não entende).
+import { validarCarta } from './dominio.js';
+import { ErroMescla, mudancasDe } from './mescla.js';
+
+const ROTULOS = { idioma: 'o idioma', acabamento: 'o acabamento', estado: 'o estado', precoCentavos: 'o preço', quantidade: 'a quantidade', observacao: 'a observação' };
 
 function abrir(json) {
   if (json === null) return { versao: 1, cartas: [] };
@@ -6,18 +10,35 @@ function abrir(json) {
   return json;
 }
 
-/** Inclui a carta ou substitui a de mesmo id, preservando a data de criação. */
-export function salvarCarta(json, carta) {
-  const arquivo = abrir(json);
-  const existente = arquivo.cartas.find((c) => c?.id === carta.id);
-  const cartas = existente
-    ? arquivo.cartas.map((c) => (c === existente ? { ...c, ...carta, criadoEm: c.criadoEm || carta.criadoEm } : c))
-    : [...arquivo.cartas, carta];
-  return { ...arquivo, cartas };
+function achar(arquivo, id, nome) {
+  const carta = arquivo.cartas.find((c) => c?.id === id);
+  if (!carta) throw new ErroMescla(`Nada foi salvo: ${nome} não está mais no estoque. Ela foi excluída em outro aparelho.`);
+  return carta;
 }
 
-export function marcarVendida(json, id, agora) {
+/**
+ * Inclui uma carta nova. Se ela já estiver lá, é porque uma tentativa anterior gravou e a resposta
+ * se perdeu: aplica só o que mudou desde essa tentativa.
+ */
+export function incluirCarta(json, carta, tentativaAnterior = carta) {
   const arquivo = abrir(json);
+  if (arquivo.cartas.some((c) => c?.id === carta.id)) return editarCarta(json, tentativaAnterior, carta);
+  return { ...arquivo, cartas: [...arquivo.cartas, carta] };
+}
+
+/** Aplica só os campos que o vendedor mudou desde `base`, a cópia que ele abriu. */
+export function editarCarta(json, base, editada) {
+  const arquivo = abrir(json);
+  const existente = achar(arquivo, base.id, base.nome);
+  const atual = validarCarta(existente) ?? existente;
+  const mudancas = mudancasDe(ROTULOS, { base, editado: editada, atual }, 'Seus dados continuam aqui; anote-os e reabra a carta no Estoque para ver a versão atual.');
+  if (!Object.keys(mudancas).length) return json;
+  return { ...arquivo, cartas: arquivo.cartas.map((c) => (c === existente ? { ...c, ...mudancas, atualizadoEm: editada.atualizadoEm } : c)) };
+}
+
+export function marcarVendida(json, { id, nome }, agora) {
+  const arquivo = abrir(json);
+  achar(arquivo, id, nome);
   return { ...arquivo, cartas: arquivo.cartas.map((c) => (c?.id === id ? { ...c, quantidade: 0, atualizadoEm: agora } : c)) };
 }
 

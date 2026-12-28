@@ -205,6 +205,20 @@ export const JORNADA_PARCIAL = {
   skus: [sku('near_mint', 140000), sku('lightly_played', 118000), sku('heavily_played', 65000)],
 };
 
+// Casos reais que já mostraram preço absurdo.
+export const JORNADA_INVERTIDA = {
+  ...JORNADA_COMPLETA,
+  skus: [sku('near_mint', 210000), sku('lightly_played', 299000)],
+};
+
+// base1-4: sem NM, e o "mercado" do tipo ask é só o anúncio danificado.
+export const JORNADA_SEM_NM = {
+  ...JORNADA_COMPLETA,
+  jornadaId: 'jg-base1-4',
+  mercado: { centavos: 150000, tipo: 'ask' },
+  skus: [sku('lightly_played', 649000), sku('moderately_played', 500000), sku('damaged', 150000)],
+};
+
 export const semPreco = (status, mensagem) => ({
   status, mensagem, jornadaId: null, mercado: null, skus: [],
 });

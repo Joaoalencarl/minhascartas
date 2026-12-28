@@ -50,7 +50,7 @@ export function iniciarEstoque(painel, { editar }) {
       }));
       if (!sim) return;
       const agora = new Date().toISOString();
-      gravar(botaoVendida, (json) => marcarVendida(json, carta.id, agora), `Marca ${carta.nome} como vendida`, `${carta.nome} saiu da vitrine.`);
+      gravar(botaoVendida, (json) => marcarVendida(json, carta, agora), `Marca ${carta.nome} como vendida`, `${carta.nome} saiu da vitrine.`);
     });
     botaoExcluir.addEventListener('click', async () => {
       const sim = await painel.confirmar({

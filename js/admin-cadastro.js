@@ -3,9 +3,9 @@ import { converterParaCentavos, euroEmReais } from './cambio.js';
 import { formatarBRL, interpretarPreco, numeroBR } from './dinheiro.js';
 import { ESTADOS, QUANTIDADE_MAXIMA } from './dominio.js';
 import { avisar, clonar, comEspera, escrever, mostrarImagem, mostrarRecado, pegar } from './dom.js';
-import { salvarCarta } from './estoque.js';
+import { editarCarta, incluirCarta } from './estoque.js';
 import { consultarPreco } from './preco.js';
-import { montarTabela } from './referencia.js';
+import { descreverFonte, montarTabela } from './referencia.js';
 import { criarTcgdex } from './tcgdex.js';
 
 const TEMPO_DO_DETALHE = 8000;
@@ -100,6 +100,7 @@ export function iniciarCadastro(painel) {
       precoDigitado: !nova, // o preço salvo é uma escolha do vendedor: a referência não mexe nele
       resultado: null,
       reaisPorEuro: null,
+      tentativa: undefined, // carta nova já enviada ao GitHub, talvez sem resposta
       falha: '', // por que a última consulta à Jornada não trouxe preço
     };
     escrever(form, { 'cad-nome': dados.nome, 'cad-colecao': [dados.colecao, dados.numero, dados.raridade].filter(Boolean).join(' · ') });
@@ -156,7 +157,12 @@ export function iniciarCadastro(painel) {
       mostrarRecado(pegar('cad-erro'), '');
       try {
         const carta = lerCampos();
-        await painel.gravarCartas((json) => salvarCarta(json, carta), `${alvo.nova ? 'Cadastra' : 'Atualiza'} ${carta.nome} (${carta.numero})`);
+        const mudar = (json) => (alvo.nova ? incluirCarta(json, carta, alvo.tentativa) : editarCarta(json, alvo.dados, carta));
+        await painel.gravarCartas((json) => {
+          const novo = mudar(json);
+          if (alvo.nova) alvo.tentativa ??= carta;
+          return novo;
+        }, `${alvo.nova ? 'Cadastra' : 'Atualiza'} ${carta.nome} (${carta.numero})`);
         avisar(`${carta.nome} ${alvo.nova ? 'está cadastrada' : 'foi atualizada'}. A loja pública atualiza em cerca de 1 minuto.`);
         if (aberta !== alvo) return; // o vendedor já saiu ou abriu outra carta
         fechar();
@@ -210,10 +216,11 @@ export function iniciarCadastro(painel) {
       estimativaCentavos: estimativa(),
       nmManualCentavos: interpretarPreco(campos['nm-manual'].value),
     });
-    for (const { estado, centavos, fonte } of calculadas) {
+    for (const calculada of calculadas) {
+      const { estado, centavos } = calculada;
       const linha = linhas.get(estado);
       linha.centavos = centavos;
-      escrever(linha.no, { 'ref-preco': centavos ? formatarBRL(centavos) : '', 'ref-fonte': descreverFonte(fonte, estado, nm) });
+      escrever(linha.no, { 'ref-preco': centavos ? formatarBRL(centavos) : '', 'ref-fonte': descreverFonte(calculada, nm, painel.loja.percentuais) });
     }
     const escolhido = estadoEscolhido();
     if (escolhido && !aberta.precoDigitado) usarPrecoDa(escolhido);
@@ -229,15 +236,6 @@ export function iniciarCadastro(painel) {
     if (aberta.resultado) saida = 'Continuam na tabela os preços da consulta anterior.';
     else if (estimativa()) saida = 'Use a estimativa ou digite o preço NM que você encontrou.';
     pegar('ref-status').textContent = `${aberta.falha} ${saida}`;
-  }
-
-  function descreverFonte(fonte, estado, nm) {
-    const percentual = `${painel.loja.percentuais[estado]}% do NM`;
-    if (fonte === 'jornada') return 'Menor anúncio na Jornada Games';
-    if (fonte === 'estimativa') return estado === 'NM' ? 'Estimativa internacional' : `Estimativa, ${percentual}`;
-    if (fonte !== 'calculado') return '';
-    if (estado !== 'NM') return `Calculado, ${percentual}`;
-    return { manual: 'Calculado com o preço que você digitou', mercado: 'Calculado pelo valor de mercado', outro_acabamento: 'Calculado por outro acabamento' }[nm.origem];
   }
 
   async function carregarEstimativa(alvo) {

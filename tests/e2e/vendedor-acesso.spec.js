@@ -41,6 +41,19 @@ for (const [caso, dados] of [
   });
 }
 
+test('token clássico é recusado sem falar com o GitHub e sem gravar nada', async ({ painel, mundo }) => {
+  await painel.abrir();
+  await expect(painel.t('tela-configurar')).toBeVisible();
+  const antes = await painel.armazenamento();
+  // Prefixo separado do resto: nenhum texto com cara de segredo no repositório.
+  await painel.preencherConfiguracao({ token: ['ghp', 'a1B2'.repeat(9)].join('_') });
+  await expect(painel.t('cfg-erro')).toBeVisible();
+  await expect(painel.t('cfg-erro')).toHaveText(/\S/);
+  await expect(painel.t('tela-painel')).toBeHidden();
+  expect(mundo.requisicoes.filter((r) => r.includes('api.github.com'))).toEqual([]);
+  expect(await painel.armazenamento()).toBe(antes);
+});
+
 test('esquecer a senha apaga o cofre e volta à configuração', async ({ painel, page }) => {
   await painel.configurar();
   await page.reload();

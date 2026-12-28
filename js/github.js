@@ -14,7 +14,15 @@ export class ErroGithub extends Error {
   }
 }
 
-async function erroDaResposta(resposta) {
+const semPermissao = (permissao, status) =>
+  new ErroGithub(
+    'sem_permissao',
+    `O token não tem permissão para ${permissao === 'Actions' ? 'consultar preços' : 'gravar na loja'}. No GitHub, abra Settings → Developer settings → Fine-grained tokens, edite este token, inclua o repositório ${REPOSITORIO} e deixe ${permissao} em Read and write. Depois tente de novo aqui, sem colar o token outra vez.`,
+    status,
+  );
+
+/** `permissao` é a que o pedido exige do token: "Contents" ou "Actions". */
+async function erroDaResposta(resposta, permissao) {
   const { status } = resposta;
   const corpo = await resposta.json().catch(() => ({}));
   const detalhe = String(corpo?.message ?? '');
@@ -22,7 +30,7 @@ async function erroDaResposta(resposta) {
   if (status === 429 || (status === 403 && (resposta.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(detalhe)))) {
     return new ErroGithub('limite', 'O GitHub pediu uma pausa por excesso de uso. Espere alguns minutos e tente de novo.', status);
   }
-  if (status === 403) return new ErroGithub('sem_permissao', 'O token não tem permissão. Ele precisa de "Contents" e "Actions" com leitura e escrita neste repositório.', status);
+  if (status === 403) return semPermissao(permissao, status);
   if (status === 404) return new ErroGithub('nao_encontrado', `Não encontrei ${DONO}/${REPOSITORIO} (ou o arquivo) com este token. Confira se ele inclui esse repositório.`, status);
   if (status === 409 || (status === 422 && /sha/i.test(detalhe))) return new ErroGithub('conflito', 'Os dados mudaram enquanto eram salvos. Tente de novo.', status);
   return new ErroGithub('outro', `O GitHub respondeu com erro ${status}. Tente de novo em instantes.`, status);
@@ -31,7 +39,7 @@ async function erroDaResposta(resposta) {
 export function criarGithub({ token, fetch: buscar = (...a) => globalThis.fetch(...a), esperar = esperarPadrao }) {
   const raiz = `/repos/${DONO}/${REPOSITORIO}`;
 
-  async function pedir(caminho, { metodo = 'GET', corpo, signal } = {}) {
+  async function pedir(caminho, { metodo = 'GET', corpo, signal, permissao = 'Contents' } = {}) {
     let resposta;
     try {
       resposta = await buscar(API_GITHUB + caminho, {
@@ -50,7 +58,7 @@ export function criarGithub({ token, fetch: buscar = (...a) => globalThis.fetch(
       if (signal?.aborted) throw erro;
       throw new ErroGithub('rede', 'Sem conexão com o GitHub. Confira a internet e tente de novo.');
     }
-    if (!resposta.ok) throw await erroDaResposta(resposta);
+    if (!resposta.ok) throw await erroDaResposta(resposta, permissao);
     return resposta;
   }
 
@@ -75,11 +83,14 @@ export function criarGithub({ token, fetch: buscar = (...a) => globalThis.fetch(
   return {
     lerJson,
 
-    /** Confere se o token enxerga o repositório e, quando a API informa, se pode gravar. */
+    /**
+     * Confere se o token é aceito e enxerga o repositório. `permissions` é do usuário, não do token:
+     * recusa quem não pode gravar, mas a permissão do token só aparece na primeira gravação.
+     */
     async verificar() {
       const repositorio = await (await pedir(raiz)).json();
       if (repositorio.permissions && repositorio.permissions.push !== true) {
-        throw new ErroGithub('sem_permissao', 'Este token só consegue ler. Dê a ele "Contents" e "Actions" com leitura e escrita.');
+        throw semPermissao('Contents');
       }
     },
 
@@ -91,6 +102,7 @@ export function criarGithub({ token, fetch: buscar = (...a) => globalThis.fetch(
       for (let tentativa = 1; ; tentativa++) {
         const { json, sha } = await lerJson(caminho);
         const novo = mudar(json);
+        if (novo === json) return json; // nada a gravar
         try {
           await pedir(`${raiz}/contents/${caminho}`, {
             metodo: 'PUT',
@@ -112,6 +124,7 @@ export function criarGithub({ token, fetch: buscar = (...a) => globalThis.fetch(
     async dispararPreco(pedido, carta) {
       await pedir(`${raiz}/actions/workflows/${WORKFLOW_PRECO}/dispatches`, {
         metodo: 'POST',
+        permissao: 'Actions',
         corpo: { ref: RAMO, inputs: { pedido, carta } },
       });
     },

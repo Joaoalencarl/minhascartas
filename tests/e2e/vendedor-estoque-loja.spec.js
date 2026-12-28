@@ -45,10 +45,10 @@ test.describe('estoque', () => {
     expect(outras(mundo.cartas, CHARIZARD.id)).toEqual(outras(CARTAS, CHARIZARD.id));
   });
 
-  test('marcar como vendida zera a quantidade e tira da vitrine', async ({ painel, mundo, vitrine }) => {
+  test('marcar a última unidade como vendida não pede confirmação e tira da vitrine', async ({ painel, mundo, vitrine }) => {
     await painel.tocar(painel.itemEstoque('Mewtwo').getByTestId('est-vendida'));
-    await painel.confirmarSePedir();
     await expect.poll(() => mundo.cartas.find((c) => c.id === MEWTWO.id).quantidade).toBe(0);
+    await expect(painel.t('confirmar')).toBeHidden();
     expect(outras(mundo.cartas, MEWTWO.id)).toEqual(outras(CARTAS, MEWTWO.id));
 
     await vitrine.abrir(4);

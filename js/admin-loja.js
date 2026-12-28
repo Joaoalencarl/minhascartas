@@ -1,13 +1,16 @@
 // Aba "Loja": nome, WhatsApp, descrição e percentuais.
+import { editarLoja } from './dados-loja.js';
 import { ESTADOS, percentualValido } from './dominio.js';
 import { avisar, comEspera, mostrarRecado, pegar } from './dom.js';
 import { formatarWhatsapp, normalizarWhatsapp } from './whatsapp.js';
 
 export function iniciarLoja(painel) {
   const campo = (id) => pegar(`loja-campo-${id}`);
+  let base = painel.loja; // o que os campos mostravam antes de o vendedor mexer
 
   function desenhar() {
-    const { nome, whatsapp, descricao, percentuais } = painel.loja;
+    base = painel.loja;
+    const { nome, whatsapp, descricao, percentuais } = base;
     campo('nome').value = nome;
     campo('whatsapp').value = formatarWhatsapp(whatsapp);
     campo('descricao').value = descricao;
@@ -31,7 +34,7 @@ export function iniciarLoja(painel) {
       mostrarRecado(pegar('loja-erro'), '');
       try {
         const dados = lerCampos();
-        await painel.gravarLoja((json) => ({ ...json, ...dados }), 'Atualiza dados da loja');
+        await painel.gravarLoja((json) => editarLoja(json, base, dados), 'Atualiza dados da loja');
         desenhar();
         avisar('Dados salvos. A loja pública atualiza em cerca de 1 minuto.');
       } catch (erro) {

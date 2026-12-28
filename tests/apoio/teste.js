@@ -215,6 +215,18 @@ class Painel extends Vitrine {
       await expect(this.linha(estado).getByTestId('ref-preco'), `preço ${estado}`).toHaveText(reais(centavos));
       if (fonte) await expect(this.linha(estado).getByTestId('ref-fonte'), `fonte ${estado}`).toHaveText(fonte);
     }
+    await this.conferirDescida();
+  }
+
+  /** Invariante: estado pior nunca custa mais que estado melhor. */
+  async conferirDescida() {
+    const precos = [];
+    for (const estado of ['NM', 'SP', 'MP', 'HP', 'D']) {
+      const centavos = await centavosDe(this.linha(estado).getByTestId('ref-preco'));
+      if (centavos !== null) precos.push([estado, centavos]);
+    }
+    expect(precos.map(([, c]) => c), `tabela sobe em algum ponto: ${precos.join(' ')}`)
+      .toEqual(precos.map(([, c]) => c).sort((a, b) => b - a));
   }
 
   async estadoMarcado(estado) {

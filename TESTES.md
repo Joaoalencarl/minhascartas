@@ -26,12 +26,13 @@ Reprovam qualquer teste: chamada a host não simulado, token enviado a outro lug
 | Carga | loja vazia, erro 500, JSON corrompido, nova tentativa | `comprador` | C T D |
 | Carrinho | totais, limite de estoque, recarregar, vendida, excluída, preço e estoque alterados | `comprador` | C T D |
 | WhatsApp | mensagem linha a linha, número, várias cartas, não configurado, carrinho vazio | `comprador` | C T D |
-| Acesso | configurar, sair, senha errada, recusas, esquecer, token 401 | `vendedor-acesso` | C T D |
+| Acesso | configurar, sair, senha errada, recusas, token clássico, esquecer, token 401 | `vendedor-acesso` | C T D |
 | Catálogo | por nome (pt + en), `199/165`, `25/165`, sem resultado, fora do ar, link da Liga | `vendedor-cadastro` | C T D |
-| Referência | NM→D da Jornada, parcial calculada, mercado, estimativa em `sem_chave`/`limite`/`nao_encontrada`/`erro`, 120 s, NM manual, reuso por 6 h | `vendedor-cadastro` | C T D |
+| Referência | NM→D da Jornada, parcial calculada, sem NM, anúncios invertidos, tabela que nunca sobe, mercado (`reference` sim, `ask` não), estimativa em `sem_chave`/`limite`/`nao_encontrada`/`erro`, 120 s, NM manual, reuso por 6 h | `vendedor-cadastro` | C T D |
 | Preço | toque na linha preenche; digitado resiste à Jornada; trocar o estado substitui | `vendedor-cadastro` | C T D |
 | Salvar | registro exato, sem duplicar, sem preço, conflito 409, conflito sem fim, 403 | `vendedor-cadastro` | C T D |
 | Estoque | buscar, editar, vender, excluir com confirmação, conflito ao excluir, vazio | `vendedor-estoque-loja` | C T D |
+| Dois aparelhos | vendida, excluída ou alterada em outro aparelho, antes de salvar e no meio da gravação; dados da loja; vendida com 3 unidades | `dois-aparelhos` | C T D |
 | Loja | nome, WhatsApp com 55, descrição, percentuais aplicados na tabela | `vendedor-estoque-loja` | C T D |
 | Fluxo completo | loja vazia → configurar → cadastrar → vitrine → carrinho → WhatsApp | `fluxo` | C T D |
 | Segurança | token e senha fora do armazenamento, PBKDF2/AES-GCM, HTML inerte, imagem de fora, CSP | `seguranca` | C T D |
