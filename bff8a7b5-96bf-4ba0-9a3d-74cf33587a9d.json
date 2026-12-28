@@ -1,0 +1,13 @@
+{
+  "pedido": "bff8a7b5-96bf-4ba0-9a3d-74cf33587a9d",
+  "carta": "sv03.5-132",
+  "status": "ok",
+  "mensagem": "Sem anúncios ativos agora.",
+  "jornadaId": 127798,
+  "atualizadoEm": "2026-12-28T23:37:10.891Z",
+  "mercado": {
+    "centavos": 200,
+    "tipo": "reference"
+  },
+  "skus": []
+}
