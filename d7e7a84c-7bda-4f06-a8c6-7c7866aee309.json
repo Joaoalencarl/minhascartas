@@ -1,0 +1,28 @@
+{
+  "pedido": "d7e7a84c-7bda-4f06-a8c6-7c7866aee309",
+  "carta": "mep-042",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 130600,
+  "atualizadoEm": "2026-12-28T23:39:02.109Z",
+  "mercado": {
+    "centavos": 2400,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "EN",
+      "acabamento": "holo",
+      "menorCentavos": 8800,
+      "anuncios": 2
+    },
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 2400,
+      "anuncios": 4
+    }
+  ]
+}
