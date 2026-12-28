@@ -1,0 +1,21 @@
+{
+  "pedido": "b6d242c1-c0c8-4a8e-98c4-b5eb91130607",
+  "carta": "sm2-58",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 120446,
+  "atualizadoEm": "2026-12-28T23:47:01.390Z",
+  "mercado": {
+    "centavos": 1500,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "normal",
+      "menorCentavos": 1500,
+      "anuncios": 1
+    }
+  ]
+}
