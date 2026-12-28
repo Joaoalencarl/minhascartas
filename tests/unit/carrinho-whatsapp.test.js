@@ -50,6 +50,13 @@ Total: R$ 1.450,00 (1 carta)
 Podemos negociar?`);
 });
 
+test('proposta e recado entram depois do total', () => {
+  const lista = [{ carta: CARTA, quantidade: 1 }];
+  const fim = (pedido) => montarMensagem('L', lista, pedido).split('\n').slice(5);
+  assert.deepEqual(fim({ propostaCentavos: 130000, recado: 'Retiro em mãos' }).map((l) => l.replace(/\u00a0/g, ' ')), ['Total: R$ 1.450,00 (1 carta)', 'Minha proposta: R$ 1.300,00', 'Recado: Retiro em mãos', 'Podemos negociar?']);
+  assert.equal(montarMensagem('L', lista, { propostaCentavos: null, recado: '' }), montarMensagem('L', lista));
+});
+
 test('emoji, & e # sobrevivem na URL; emoji cortado não derruba', () => {
   const carta = { ...CARTA, nome: 'Pikachu & Zekrom #1 ⚡🔥 100%' };
   const url = urlWhatsapp({ ...LOJA, nome: 'A & B \ud83d' }, [{ carta, quantidade: 2 }]);

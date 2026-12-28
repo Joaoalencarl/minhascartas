@@ -43,19 +43,28 @@ export function mostrarRecado(elemento, texto, tom) {
 }
 
 let relogioDoAviso;
-/** Aviso passageiro no topo da página. */
-export function avisar(texto, tom = 'ok') {
+/** Aviso passageiro. `acao`, opcional: { rotulo, fazer } vira um botão, como Desfazer. */
+export function avisar(texto, tom = 'ok', acao = null) {
   const aviso = pegar('aviso');
   mostrarRecado(aviso, texto, tom);
+  if (acao) {
+    const botao = Object.assign(document.createElement('button'), { type: 'button', className: 'botao-texto', textContent: acao.rotulo });
+    botao.dataset.testid = 'aviso-acao';
+    botao.addEventListener('click', () => {
+      aviso.hidden = true;
+      acao.fazer();
+    });
+    aviso.append(botao);
+  }
   clearTimeout(relogioDoAviso);
-  relogioDoAviso = setTimeout(() => (aviso.hidden = true), Math.max(3500, texto.length * 70));
+  relogioDoAviso = setTimeout(() => (aviso.hidden = true), acao ? 10_000 : Math.max(3500, texto.length * 70));
 }
 
 /** Fecha pelo botão ou tocando fora. Esc e o "voltar" do Android já são do navegador. */
 export function prepararDialogo(dialogo, botaoFechar) {
   botaoFechar.addEventListener('click', () => dialogo.close());
   dialogo.addEventListener('click', (e) => {
-    if (e.target === dialogo) dialogo.close();
+    if (e.target === dialogo && dialogo.matches(':modal')) dialogo.close();
   });
 }
 

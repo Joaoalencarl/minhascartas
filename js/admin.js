@@ -32,7 +32,7 @@ const painel = {
         // Mesmo recusada, a gravação leu a versão nova: o Estoque precisa mostrá-la para a carta ser reaberta.
         if (Array.isArray(lido?.cartas)) {
           painel.cartas = validarCartas(lido);
-          estoque.desenhar();
+          desenharCartas();
         }
       }
     }),
@@ -41,6 +41,11 @@ const painel = {
       painel.loja = validarLoja(await painel.github.atualizarJson(ARQUIVO_LOJA, mudar, mensagem));
     }),
 };
+
+function desenharCartas() {
+  estoque.desenhar();
+  cadastro.desenharUltimas();
+}
 
 let fila = Promise.resolve();
 function emFila(tarefa) {
@@ -80,13 +85,14 @@ async function abrirPainel(token) {
   painel.cartas = cartas.json ? validarCartas(cartas.json) : [];
   painel.loja = validarLoja(loja.json);
   painel.github = github;
-  estoque.desenhar();
+  desenharCartas();
   dadosDaLoja.desenhar();
   mostrarTela('tela-painel');
   abrirAba('cadastrar');
 }
 
 function sair() {
+  pegar('aviso').hidden = true; // o Desfazer dele não funciona sem acesso
   cadastro.fechar();
   cadastro.limparBusca();
   painel.github = null;
@@ -150,8 +156,10 @@ pegar('sair').addEventListener('click', sair);
 for (const [i, aba] of ABAS.entries()) {
   pegar(`aba-${aba}`).addEventListener('click', () => abrirAba(aba));
   pegar(`aba-${aba}`).addEventListener('keydown', (e) => {
-    const passo = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (passo) abrirAba(ABAS.at((i + passo) % ABAS.length), true);
+    const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!passo) return;
+    e.preventDefault(); // a seta para baixo rolaria a página
+    abrirAba(ABAS.at((i + passo) % ABAS.length), true);
   });
 }
 

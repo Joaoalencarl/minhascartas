@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Minhas Cartas</title>
 <meta name="description" content="Cartas Pokémon à venda. Escolha as suas, monte o carrinho e combine tudo pelo WhatsApp.">
-<meta name="theme-color" content="#0f3d44">
+<meta name="theme-color" content="#ffb5c0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
@@ -21,6 +21,7 @@
 <meta property="og:image:alt" content="Minhas Cartas, loja de cartas avulsas">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fontes/roboto.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/loja.css">
 <script type="module" src="js/loja.js"></script>
@@ -32,10 +33,10 @@
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-  <symbol id="i-feito" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-carrinho" viewBox="0 0 24 24"><path d="M3 4h2.5l2.3 11.2h10.4L20.5 8H6.4"/><circle cx="9.3" cy="19.3" r="1.2"/><circle cx="16.7" cy="19.3" r="1.2"/></symbol>
   <symbol id="i-conversa" viewBox="0 0 24 24"><path d="M4 5h16v11h-8.5L7 20v-4H4z"/></symbol>
-  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.3 10.5v5.5M13.7 10.5v5.5"/></symbol>
+  <symbol id="i-ampliar" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M10 19.5H4.5V14M19 5l-6 6M5 19l6-6"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 4l4 3.5M6 11v8.5h12V11"/></symbol>
 </svg>
 
 <a class="pular" href="#cartas">Ir para as cartas</a>
@@ -47,168 +48,197 @@
   </div>
 </header>
 
-<div class="barra">
-  <div class="largura barra-linha">
+<div class="barra-busca">
+  <div class="largura">
     <div class="busca" role="search">
       <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
       <label class="so-leitor" for="busca">Buscar por nome, número ou coleção</label>
       <input id="busca" data-testid="busca" type="search" placeholder="Nome, número ou coleção" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     </div>
-    <button type="button" class="abrir-carrinho" data-testid="abrir-carrinho" aria-haspopup="dialog">
-      <svg class="icone" aria-hidden="true"><use href="#i-carrinho"/></svg>
-      <span>Carrinho</span>
-      <span class="contador" data-testid="carrinho-contador">0</span>
-    </button>
   </div>
 </div>
 
-<main id="cartas" class="largura" tabindex="-1">
-  <section class="controles" aria-label="Filtros e ordenação">
-    <div class="filtros">
-      <select class="filtro" data-testid="filtro-colecao" aria-label="Filtrar por coleção">
-        <option value="">Coleção</option>
-      </select>
-      <select class="filtro" data-testid="filtro-estado" aria-label="Filtrar por estado">
-        <option value="">Estado</option>
-        <option value="NM">NM, quase nova</option>
-        <option value="SP">SP, pouco jogada</option>
-        <option value="MP">MP, jogada</option>
-        <option value="HP">HP, muito jogada</option>
-        <option value="D">D, danificada</option>
-      </select>
-      <select class="filtro" data-testid="filtro-idioma" aria-label="Filtrar por idioma">
-        <option value="">Idioma</option>
-        <option value="PT">Português</option>
-        <option value="EN">Inglês</option>
-        <option value="JP">Japonês</option>
-      </select>
-    </div>
-    <div class="contagem-linha">
-      <p class="contagem" data-testid="resultado-contagem" role="status"></p>
-      <button type="button" class="botao-texto" data-testid="limpar-filtros" hidden>Limpar filtros</button>
-      <select class="ordenar" data-testid="ordenar" aria-label="Ordenar cartas">
-        <option value="recentes">Mais recentes</option>
-        <option value="menor-preco">Menor preço</option>
-        <option value="maior-preco">Maior preço</option>
-        <option value="nome">Nome, A a Z</option>
-        <option value="estado">Melhor estado</option>
-      </select>
-    </div>
-  </section>
+<main id="cartas" class="largura conteudo" tabindex="-1">
+  <div class="vitrine">
+    <section class="controles" aria-label="Filtros e ordenação">
+      <div class="filtros">
+        <select class="filtro" data-testid="filtro-colecao" aria-label="Filtrar por coleção">
+          <option value="">Coleção</option>
+        </select>
+        <select class="filtro" data-testid="filtro-estado" aria-label="Filtrar por estado">
+          <option value="">Estado</option>
+          <option value="NM">NM, quase nova</option>
+          <option value="SP">SP, pouco jogada</option>
+          <option value="MP">MP, jogada</option>
+          <option value="HP">HP, muito jogada</option>
+          <option value="D">D, danificada</option>
+        </select>
+        <select class="filtro" data-testid="filtro-idioma" aria-label="Filtrar por idioma">
+          <option value="">Idioma</option>
+          <option value="PT">Português</option>
+          <option value="EN">Inglês</option>
+          <option value="JP">Japonês</option>
+        </select>
+      </div>
+      <div class="contagem-linha">
+        <p class="contagem" data-testid="resultado-contagem" role="status"></p>
+        <button type="button" class="botao-texto" data-testid="limpar-filtros" hidden>Limpar filtros</button>
+        <select class="ordenar" data-testid="ordenar" aria-label="Ordenar cartas">
+          <option value="recentes">Mais recentes</option>
+          <option value="menor-preco">Menor preço</option>
+          <option value="maior-preco">Maior preço</option>
+          <option value="nome">Nome, A a Z</option>
+          <option value="estado">Melhor estado</option>
+        </select>
+      </div>
+    </section>
 
-  <div class="folha">
-    <ul class="grade" data-testid="grade" aria-label="Cartas à venda" aria-busy="true">
-      <li class="bolso esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
-      <li class="bolso esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
-      <li class="bolso esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
-      <li class="bolso esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
-      <li class="bolso esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
-      <li class="bolso esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
-    </ul>
+    <div class="folha">
+      <ul class="grade" data-testid="grade" aria-label="Cartas à venda" aria-busy="true">
+        <li class="cartao esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
+        <li class="cartao esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
+        <li class="cartao esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
+        <li class="cartao esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
+        <li class="cartao esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
+        <li class="cartao esqueleto" aria-hidden="true"><span class="figura"></span><span class="osso"></span><span class="osso osso-curto"></span><span class="osso osso-preco"></span></li>
+      </ul>
 
-    <div class="vazio" data-testid="vazio-loja" hidden>
-      <span class="vazio-bolso" aria-hidden="true"></span>
-      <h2>Ainda não há cartas à venda</h2>
-      <p>As próximas cartas aparecem aqui assim que forem cadastradas.</p>
+      <div class="vazio" data-testid="vazio-loja" hidden>
+        <h2>Ainda não há cartas à venda</h2>
+        <p>As próximas cartas aparecem aqui assim que forem cadastradas.</p>
+      </div>
+      <div class="vazio" data-testid="vazio-busca" hidden>
+        <h2>Nenhuma carta encontrada</h2>
+        <p>Confira a grafia, busque só parte do nome ou limpe os filtros.</p>
+      </div>
+      <div class="vazio" data-testid="erro-carga" role="alert" hidden>
+        <h2>Não foi possível carregar as cartas</h2>
+        <p>Confira sua conexão com a internet e tente de novo.</p>
+        <button type="button" class="botao" data-testid="tentar-novamente">Tentar novamente</button>
+      </div>
+      <noscript><p class="vazio">Ative o JavaScript do navegador para ver as cartas.</p></noscript>
     </div>
-    <div class="vazio" data-testid="vazio-busca" hidden>
-      <span class="vazio-bolso" aria-hidden="true"></span>
-      <h2>Nenhuma carta encontrada</h2>
-      <p>Confira a grafia, busque só parte do nome ou limpe os filtros.</p>
-    </div>
-    <div class="vazio" data-testid="erro-carga" role="alert" hidden>
-      <h2>Não foi possível carregar as cartas</h2>
-      <p>Confira sua conexão com a internet e tente de novo.</p>
-      <button type="button" class="botao" data-testid="tentar-novamente">Tentar novamente</button>
-    </div>
-    <noscript><p class="vazio">Ative o JavaScript do navegador para ver as cartas.</p></noscript>
   </div>
+
+  <dialog class="janela carrinho" data-testid="carrinho" aria-labelledby="carrinho-titulo">
+    <div class="janela-topo">
+      <h2 id="carrinho-titulo">Seu carrinho</h2>
+      <button type="button" class="botao-texto" data-testid="carrinho-limpar">Esvaziar</button>
+      <button type="button" class="botao-icone" data-testid="carrinho-fechar" aria-label="Fechar carrinho"><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+    </div>
+    <div class="carrinho-corpo">
+      <p class="recado" data-testid="carrinho-aviso" data-tom="info" role="status" hidden></p>
+      <div class="recado desfazer" data-testid="carrinho-desfeito" data-tom="info" hidden>
+        <span role="status" data-testid="carrinho-desfeito-texto"></span>
+        <button type="button" class="botao-texto" data-testid="carrinho-desfazer">Desfazer</button>
+      </div>
+      <ul class="carrinho-lista" data-testid="carrinho-lista" aria-label="Cartas no carrinho"></ul>
+      <div class="vazio" data-testid="carrinho-vazio" hidden>
+        <h3>Seu carrinho está vazio</h3>
+        <p>Toque no + ao lado do preço para separar uma carta.</p>
+      </div>
+      <div class="pedido">
+        <div class="campo">
+          <label for="carrinho-proposta">Quer propor um valor?</label>
+          <span class="dinheiro"><span aria-hidden="true">R$</span><input id="carrinho-proposta" data-testid="carrinho-proposta" type="text" inputmode="decimal" autocomplete="off" maxlength="14" placeholder="Opcional" aria-describedby="carrinho-proposta-erro"></span>
+          <p class="erro-campo" id="carrinho-proposta-erro" data-testid="carrinho-proposta-erro" role="alert" hidden>Escreva o valor em números, como 45,00.</p>
+        </div>
+        <div class="campo">
+          <label for="carrinho-recado">Recado para o vendedor</label>
+          <textarea id="carrinho-recado" data-testid="carrinho-recado" rows="2" maxlength="300" placeholder="Ex.: retiro em mãos ou envio para meu CEP"></textarea>
+        </div>
+        <div>
+          <button type="button" class="botao-texto" data-testid="carrinho-ver-mensagem" aria-expanded="false" aria-controls="carrinho-mensagem">Ver a mensagem que será enviada</button>
+          <p class="mensagem" id="carrinho-mensagem" data-testid="carrinho-mensagem" hidden></p>
+        </div>
+      </div>
+    </div>
+    <div class="janela-pe carrinho-pe">
+      <p class="total"><span>Total, <span role="status" data-testid="carrinho-quantidade">0 cartas</span></span> <strong data-testid="carrinho-total">R$ 0,00</strong></p>
+      <button type="button" class="botao botao-largo botao-conversa" data-testid="carrinho-finalizar" aria-describedby="carrinho-motivo carrinho-nota">
+        <svg class="icone" aria-hidden="true"><use href="#i-conversa"/></svg>
+        Finalizar no WhatsApp
+      </button>
+      <p class="recado" id="carrinho-motivo" data-testid="carrinho-motivo" data-tom="info" hidden></p>
+      <p class="nota" id="carrinho-nota">Pagamento e entrega vocês combinam na conversa.</p>
+    </div>
+  </dialog>
 </main>
 
 <footer class="rodape">
   <div class="largura">
     <p>Loja independente de um colecionador, sem vínculo com Nintendo, The Pokémon Company, Liga Pokémon ou MyP Cards.</p>
+    <p>Visual baseado no <a href="https://www.figma.com/community/file/1312879724202638849" target="_blank" rel="noopener noreferrer">Marketplace Design System 2.0</a>, da Codelevate, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, com adaptações.</p>
     <p><a class="link-solto" href="admin.html">Área do vendedor</a></p>
   </div>
 </footer>
 
-<dialog class="janela detalhe" data-testid="detalhe" aria-labelledby="detalhe-titulo">
-  <button type="button" class="botao-icone janela-fechar" data-testid="detalhe-fechar" aria-label="Fechar">
-    <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
-  </button>
-  <div class="detalhe-corpo">
-    <div class="figura detalhe-figura">
-      <img data-testid="detalhe-imagem" alt="" width="600" height="825" decoding="async">
+<div class="barra-carrinho" data-testid="barra-carrinho" hidden>
+  <div class="largura">
+    <div class="barra-resumo">
+      <p class="barra-linha"><span data-testid="carrinho-contador">0 cartas</span><span role="status" data-testid="carrinho-recado-barra"></span></p>
+      <strong data-testid="barra-total">R$ 0,00</strong>
     </div>
-    <div class="detalhe-texto">
+    <button type="button" class="botao" data-testid="abrir-carrinho" aria-haspopup="dialog"><svg class="icone" aria-hidden="true"><use href="#i-carrinho"/></svg>Ver carrinho</button>
+  </div>
+</div>
+
+<dialog class="janela detalhe" data-testid="detalhe" aria-labelledby="detalhe-titulo">
+  <button type="button" class="botao-icone janela-fechar" data-testid="detalhe-fechar" aria-label="Fechar"><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+  <div class="detalhe-corpo">
+    <button type="button" class="ampliar" data-testid="detalhe-ampliar" aria-label="Ampliar a imagem">
+      <span class="figura"><img data-testid="detalhe-imagem" alt="" width="600" height="825" decoding="async"></span>
+      <svg class="icone" aria-hidden="true"><use href="#i-ampliar"/></svg>
+    </button>
+    <div class="detalhe-titulo">
       <h2 id="detalhe-titulo" data-testid="detalhe-nome"></h2>
-      <dl class="ficha">
-        <div><dt>Estado</dt><dd><span class="estado" data-testid="detalhe-estado"></span></dd></div>
-        <div><dt>Idioma</dt><dd data-testid="detalhe-idioma"></dd></div>
-        <div><dt>Acabamento</dt><dd data-testid="detalhe-acabamento"></dd></div>
-        <div><dt>Coleção</dt><dd data-testid="detalhe-colecao"></dd></div>
-        <div><dt>Número</dt><dd data-testid="detalhe-numero"></dd></div>
-        <div><dt>Raridade</dt><dd data-testid="detalhe-raridade"></dd></div>
-      </dl>
-      <p class="detalhe-observacao" data-testid="detalhe-observacao"></p>
+      <p><span data-testid="detalhe-colecao"></span><span data-testid="detalhe-numero"></span></p>
+      <p class="suave"><span><b data-testid="detalhe-idioma"></b>, <b data-testid="detalhe-acabamento"></b></span><span data-testid="detalhe-raridade"></span></p>
+    </div>
+    <div class="detalhe-estado">
+      <h3 data-testid="detalhe-estado"></h3>
+      <p class="escala" data-testid="detalhe-escala" aria-hidden="true"></p>
+      <p data-testid="detalhe-estado-descricao"></p>
+      <p class="detalhe-observacao"><b>Nesta carta:</b> <span data-testid="detalhe-observacao"></span></p>
+    </div>
+    <div class="detalhe-acoes">
+      <a class="botao botao-claro" data-testid="detalhe-perguntar" target="_blank" rel="noopener noreferrer"><svg class="icone" aria-hidden="true"><use href="#i-conversa"/></svg>Perguntar</a>
+      <button type="button" class="botao botao-claro" data-testid="detalhe-compartilhar"><svg class="icone" aria-hidden="true"><use href="#i-enviar"/></svg><span data-testid="detalhe-compartilhar-texto" aria-live="polite">Compartilhar</span></button>
     </div>
   </div>
   <div class="janela-pe detalhe-pe">
-    <div class="detalhe-valor">
-      <span class="etiqueta" data-testid="detalhe-preco"></span>
-      <span class="detalhe-disponivel" data-testid="detalhe-disponivel"></span>
+    <div>
+      <strong class="detalhe-preco" data-testid="detalhe-preco"></strong>
+      <p class="nota" data-testid="detalhe-disponivel"></p>
     </div>
     <button type="button" class="botao" data-testid="detalhe-adicionar">Adicionar ao carrinho</button>
+    <div class="passos passos-cheios" data-testid="detalhe-passos" role="group" aria-label="Quantidade no carrinho" hidden>
+      <button type="button" data-testid="detalhe-menos" aria-label="Diminuir"><svg class="icone" aria-hidden="true"><use href="#i-menos"/></svg></button>
+      <span data-testid="detalhe-quantidade" aria-live="polite">1</span>
+      <button type="button" data-testid="detalhe-mais" aria-label="Aumentar"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg></button>
+    </div>
   </div>
 </dialog>
 
-<dialog class="janela carrinho" data-testid="carrinho" aria-labelledby="carrinho-titulo">
-  <div class="janela-topo">
-    <h2 id="carrinho-titulo">Seu carrinho</h2>
-    <button type="button" class="botao-texto" data-testid="carrinho-limpar">Esvaziar</button>
-    <button type="button" class="botao-icone" data-testid="carrinho-fechar" aria-label="Fechar carrinho">
-      <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
-    </button>
-  </div>
-  <div class="carrinho-corpo">
-    <p class="recado" data-testid="carrinho-aviso" data-tom="info" role="status" hidden></p>
-    <ul class="carrinho-lista" data-testid="carrinho-lista" aria-label="Cartas no carrinho"></ul>
-    <div class="vazio" data-testid="carrinho-vazio" hidden>
-      <span class="vazio-bolso" aria-hidden="true"></span>
-      <h3>Seu carrinho está vazio</h3>
-      <p>Toque no + ao lado do preço para separar uma carta.</p>
-    </div>
-  </div>
-  <div class="janela-pe carrinho-pe">
-    <p class="total"><span>Total</span> <strong data-testid="carrinho-total">R$ 0,00</strong></p>
-    <button type="button" class="botao botao-conversa" data-testid="carrinho-finalizar" aria-describedby="carrinho-motivo carrinho-nota">
-      <svg class="icone" aria-hidden="true"><use href="#i-conversa"/></svg>
-      Finalizar no WhatsApp
-    </button>
-    <p class="recado" id="carrinho-motivo" data-testid="carrinho-motivo" data-tom="info" hidden></p>
-    <p class="nota" id="carrinho-nota">A lista vai pronta na mensagem. Pagamento e entrega vocês combinam na conversa.</p>
-  </div>
+<dialog class="ampliada" data-testid="ampliada" aria-label="Imagem ampliada">
+  <button type="button" data-testid="ampliada-fechar" aria-label="Fechar imagem ampliada">
+    <span class="figura"><img data-testid="ampliada-imagem" alt="" width="600" height="825" decoding="async"></span>
+  </button>
 </dialog>
 
 <div class="aviso" data-testid="aviso" role="status" hidden></div>
 
 <template id="tpl-carta">
-  <li class="bolso" data-testid="carta">
-    <button type="button" class="bolso-abrir" data-testid="carta-abrir">
+  <li class="cartao" data-testid="carta">
+    <button type="button" class="cartao-abrir" data-testid="carta-abrir">
       <span class="figura"><img data-testid="carta-imagem" alt="" width="245" height="337" loading="lazy" decoding="async"></span>
-      <span class="bolso-nome" data-testid="carta-nome"></span>
+      <span class="cartao-nome" data-testid="carta-nome"></span>
+      <span class="cartao-linha suave"><span class="numero" data-testid="carta-numero"></span><span data-testid="carta-unidades"></span></span>
+      <span class="cartao-linha"><span class="estado" data-testid="carta-estado"></span><span class="versao"><span data-testid="carta-idioma"></span> · <span data-testid="carta-acabamento"></span></span></span>
     </button>
-    <p class="bolso-dados">
-      <span class="estado" data-testid="carta-estado"></span>
-      <span class="idioma" data-testid="carta-idioma"></span>
-      <span class="numero" data-testid="carta-numero"></span>
-    </p>
     <div class="compra">
-      <span class="etiqueta" data-testid="carta-preco"></span>
-      <button type="button" class="compra-mais" data-testid="carta-adicionar" aria-label="Adicionar ao carrinho">
-        <svg class="icone icone-mais" aria-hidden="true"><use href="#i-mais"/></svg>
-        <svg class="icone icone-feito" aria-hidden="true"><use href="#i-feito"/></svg>
-      </button>
+      <strong class="preco" data-testid="carta-preco"></strong>
+      <button type="button" class="compra-mais" data-testid="carta-adicionar"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg><span data-testid="carta-no-carrinho"></span></button>
     </div>
   </li>
 </template>
@@ -217,17 +247,16 @@
   <li class="item" data-testid="item">
     <span class="figura"><img data-testid="item-imagem" alt="" width="245" height="337" loading="lazy" decoding="async"></span>
     <div class="item-texto">
-      <p class="item-nome" data-testid="item-nome"></p>
-      <p class="item-detalhes" data-testid="item-detalhes"></p>
-      <p class="item-preco" data-testid="item-preco"></p>
-    </div>
-    <div class="item-acoes">
-      <div class="passos">
-        <button type="button" data-testid="item-menos" aria-label="Diminuir quantidade"><svg class="icone" aria-hidden="true"><use href="#i-menos"/></svg></button>
-        <span data-testid="item-quantidade">1</span>
-        <button type="button" data-testid="item-mais" aria-label="Aumentar quantidade"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg></button>
+      <p class="item-titulo"><span class="item-nome" data-testid="item-nome"></span> <strong class="preco" data-testid="item-preco"></strong></p>
+      <p class="suave" data-testid="item-detalhes"></p>
+      <div class="item-acoes">
+        <div class="passos">
+          <button type="button" data-testid="item-menos"><svg class="icone" aria-hidden="true"><use href="#i-menos"/></svg></button>
+          <span data-testid="item-quantidade">1</span>
+          <button type="button" data-testid="item-mais"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg></button>
+        </div>
+        <button type="button" class="botao-texto" data-testid="item-remover">Remover</button>
       </div>
-      <button type="button" class="botao-icone item-remover" data-testid="item-remover" aria-label="Remover do carrinho"><svg class="icone" aria-hidden="true"><use href="#i-lixo"/></svg></button>
     </div>
   </li>
 </template>

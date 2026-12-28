@@ -30,7 +30,7 @@ function descrever({ carta, quantidade }, compacta) {
   return `${quantidade}x ${carta.nome}${numero}${colecao}\n   ${resumoVersao(carta)} · ${preco}`;
 }
 
-export function montarMensagem(nomeLoja, linhas, { compacta = false, maximo = Infinity } = {}) {
+export function montarMensagem(nomeLoja, linhas, { compacta = false, maximo = Infinity, propostaCentavos = null, recado = '' } = {}) {
   const { quantidade, centavos } = totais(linhas);
   const itens = linhas.slice(0, maximo).map((l) => descrever(l, compacta));
   const restantes = totais(linhas.slice(maximo)).quantidade;
@@ -41,16 +41,32 @@ export function montarMensagem(nomeLoja, linhas, { compacta = false, maximo = In
     ...itens,
     '',
     `Total: ${formatarBRL(centavos)} (${contarCartas(quantidade)})`,
+    ...(propostaCentavos ? [`Minha proposta: ${formatarBRL(propostaCentavos)}`] : []),
+    ...(recado ? [`Recado: ${recado}`] : []),
     'Podemos negociar?',
   ].join('\n');
 }
 
-/** Link da conversa, ou null sem WhatsApp válido ou carrinho vazio. Carrinhos enormes viram uma lista resumida. */
-export function urlWhatsapp(loja, linhas) {
+function conversa(loja, texto) {
   const numero = normalizarWhatsapp(loja.whatsapp);
-  if (!numero || !linhas.length) return null;
-  const montar = (opcoes) =>
-    `https://wa.me/${numero}?text=${encodeURIComponent(semSubstitutosSoltos(montarMensagem(loja.nome, linhas, opcoes)))}`;
+  return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(semSubstitutosSoltos(texto))}` : null;
+}
+
+/** Link para tirar uma dúvida sobre uma carta, ou null sem WhatsApp válido. */
+export function urlPergunta(loja, carta, endereco) {
+  return conversa(loja, [
+    `Olá! Vi sua loja ${loja.nome} e tenho uma pergunta sobre esta carta:`,
+    '',
+    descrever({ carta, quantidade: 1 }),
+    '',
+    endereco,
+  ].join('\n'));
+}
+
+/** Link da conversa, ou null sem WhatsApp válido ou carrinho vazio. Carrinhos enormes viram uma lista resumida. */
+export function urlWhatsapp(loja, linhas, pedido = {}) {
+  if (!linhas.length || !normalizarWhatsapp(loja.whatsapp)) return null;
+  const montar = (opcoes) => conversa(loja, montarMensagem(loja.nome, linhas, { ...pedido, ...opcoes }));
   let url = montar({});
   if (url.length > LIMITE_URL) url = montar({ compacta: true });
   for (let maximo = linhas.length - 1; url.length > LIMITE_URL && maximo > 0; maximo--) url = montar({ compacta: true, maximo });

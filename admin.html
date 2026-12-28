@@ -7,8 +7,9 @@
 <title>Painel da loja</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0f3d44">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fontes/roboto.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/admin.css">
 <script type="module" src="js/admin.js"></script>
@@ -17,7 +18,13 @@
 
 <svg class="icones" aria-hidden="true" width="0" height="0">
   <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
-  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.3 10.5v5.5M13.7 10.5v5.5"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-feito" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-caixa" viewBox="0 0 24 24"><path d="M4 7.500 12 4l8 3.500v9L12 20l-8-3.500zM4 7.500l8 3.500 8-3.500M12 11v9"/></symbol>
+  <symbol id="i-loja" viewBox="0 0 24 24"><path d="M4 10v9.500h16V10M3 9.500 5 4.500h14l2 5zM9.500 19.500v-5h5v5"/></symbol>
+  <symbol id="i-dinheiro" viewBox="0 0 24 24"><path d="M12 3.500v17M16 7.500c-1-1.200-6.500-2-7 .8-.6 3.400 7.200 2.400 7 6-.2 3-6 2.700-7.500.7"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/></symbol>
 </svg>
 
 <noscript><p class="recado" data-tom="erro">Ative o JavaScript do navegador para usar o painel.</p></noscript>
@@ -69,25 +76,36 @@
   <p><a class="link-solto" href="./">Voltar para a loja</a></p>
 </main>
 
-<div data-testid="tela-painel" hidden>
+<div class="painel" data-testid="tela-painel" hidden>
   <header class="painel-topo">
     <div class="largura painel-linha">
-      <h1>Painel da loja</h1>
+      <h1><span class="marca"><svg class="icone" aria-hidden="true"><use href="#i-loja"/></svg></span>Painel da loja</h1>
       <a class="link-solto" href="./" target="_blank" rel="noopener">Ver loja</a>
       <button type="button" class="botao-texto" data-testid="sair">Sair</button>
     </div>
     <div class="largura abas" role="tablist" aria-label="Seções do painel">
-      <button type="button" role="tab" id="aba-cadastrar" data-testid="aba-cadastrar" aria-controls="painel-cadastrar" aria-selected="true">Cadastrar</button>
-      <button type="button" role="tab" id="aba-estoque" data-testid="aba-estoque" aria-controls="painel-estoque" aria-selected="false">Estoque</button>
-      <button type="button" role="tab" id="aba-loja" data-testid="aba-loja" aria-controls="painel-loja" aria-selected="false">Loja</button>
+      <button type="button" role="tab" id="aba-cadastrar" data-testid="aba-cadastrar" aria-controls="painel-cadastrar" aria-selected="true"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Cadastrar</button>
+      <button type="button" role="tab" id="aba-estoque" data-testid="aba-estoque" aria-controls="painel-estoque" aria-selected="false"><svg class="icone" aria-hidden="true"><use href="#i-caixa"/></svg>Estoque</button>
+      <button type="button" role="tab" id="aba-loja" data-testid="aba-loja" aria-controls="painel-loja" aria-selected="false"><svg class="icone" aria-hidden="true"><use href="#i-loja"/></svg>Loja</button>
     </div>
   </header>
 
   <main class="largura painel-corpo">
     <section id="painel-cadastrar" role="tabpanel" aria-labelledby="aba-cadastrar">
+      <form class="falta" data-testid="falta-whatsapp" novalidate hidden>
+        <h2>Falta o seu WhatsApp</h2>
+        <p id="falta-ajuda">Sem ele, o comprador monta o carrinho mas não consegue enviar o pedido.</p>
+        <div class="linha-botao">
+          <label class="so-leitor" for="falta-numero">WhatsApp com DDD</label>
+          <input id="falta-numero" data-testid="falta-numero" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" aria-describedby="falta-ajuda falta-erro">
+          <button type="submit" class="botao" data-testid="falta-salvar">Salvar</button>
+        </div>
+        <p class="erro-campo" id="falta-erro" data-testid="falta-erro" role="alert" hidden></p>
+      </form>
+
       <div class="procura">
         <h2>Qual carta você vai vender?</h2>
-        <form id="form-busca" class="procura-form" role="search" novalidate>
+        <form id="form-busca" class="linha-botao" role="search" novalidate>
           <label class="so-leitor" for="cad-busca">Nome ou número impresso na carta</label>
           <div class="busca">
             <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
@@ -98,6 +116,10 @@
         <p class="ajuda" id="cad-ajuda">Digite o nome ou o número no canto da carta, como 199/165.</p>
         <p class="recado" data-testid="cad-status" data-tom="info" role="status" hidden></p>
         <ul class="resultados" data-testid="cad-resultados" aria-label="Cartas encontradas"></ul>
+        <section class="ultimas" data-testid="ultimas" aria-labelledby="ultimas-titulo" hidden>
+          <h2 id="ultimas-titulo">Últimas cadastradas</h2>
+          <ul class="lista" data-testid="ultimas-lista"></ul>
+        </section>
       </div>
 
       <form class="cadastro" data-testid="cad-form" novalidate hidden>
@@ -132,10 +154,8 @@
         </div>
 
         <section class="referencia" aria-labelledby="ref-titulo">
-          <div class="ref-topo">
-            <h3 id="ref-titulo">Estado e preço de referência</h3>
-            <p id="ref-ajuda">Toque no estado da sua carta para usar o preço.</p>
-          </div>
+          <h3 id="ref-titulo">Em que estado ela está?</h3>
+          <p class="so-leitor" id="ref-ajuda">Toque no estado da sua carta para usar o preço.</p>
           <p class="ref-status" data-testid="ref-status" data-tom="info" role="status"></p>
           <div class="ref-tabela" data-testid="ref-tabela" role="radiogroup" aria-labelledby="ref-titulo" aria-describedby="ref-ajuda"></div>
           <div class="ref-acoes">
@@ -149,22 +169,29 @@
           </div>
         </section>
 
-        <div class="cad-venda">
-          <div class="campo campo-preco">
-            <label for="cad-preco">Seu preço</label>
-            <span class="dinheiro"><span aria-hidden="true">R$</span><input id="cad-preco" data-testid="cad-preco" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required></span>
-          </div>
+        <div class="cad-extra">
           <div class="campo">
-            <label for="cad-quantidade">Quantidade</label>
-            <input id="cad-quantidade" data-testid="cad-quantidade" type="number" inputmode="numeric" min="0" max="999" step="1" value="1" autocomplete="off" required>
-          </div>
-          <div class="campo campo-inteiro">
             <label for="cad-observacao">Observação para o comprador</label>
             <textarea id="cad-observacao" data-testid="cad-observacao" rows="2" maxlength="500" placeholder="Ex.: marca leve no canto superior"></textarea>
           </div>
+          <button type="button" class="botao-texto cad-excluir" data-testid="cad-excluir" hidden>Excluir esta carta</button>
         </div>
 
         <div class="cad-pe">
+          <div class="cad-venda">
+            <div class="campo campo-preco">
+              <label for="cad-preco">Seu preço</label>
+              <span class="dinheiro"><span aria-hidden="true">R$</span><input id="cad-preco" data-testid="cad-preco" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required></span>
+            </div>
+            <div class="campo">
+              <label for="cad-quantidade">Quantidade</label>
+              <div class="passos">
+                <button type="button" data-testid="cad-menos" aria-label="Diminuir quantidade"><svg class="icone" aria-hidden="true"><use href="#i-menos"/></svg></button>
+                <input id="cad-quantidade" data-testid="cad-quantidade" type="number" inputmode="numeric" min="0" max="999" step="1" value="1" autocomplete="off" required>
+                <button type="button" data-testid="cad-mais" aria-label="Aumentar quantidade"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg></button>
+              </div>
+            </div>
+          </div>
           <p class="recado" data-testid="cad-erro" data-tom="erro" role="alert" hidden></p>
           <div class="cad-botoes">
             <button type="button" class="botao botao-claro" data-testid="cad-cancelar">Cancelar</button>
@@ -175,19 +202,31 @@
     </section>
 
     <section id="painel-estoque" role="tabpanel" aria-labelledby="aba-estoque" hidden>
+      <h2 class="est-titulo">Estoque</h2>
+      <p class="est-resumo" data-testid="est-resumo" role="status"><span data-testid="est-unidades"></span> <strong data-testid="est-valor"></strong></p>
+      <div class="indicadores" aria-hidden="true">
+        <p><svg class="icone" aria-hidden="true"><use href="#i-caixa"/></svg><span>Cartas à venda<strong data-testid="ind-unidades"></strong></span></p>
+        <p><svg class="icone" aria-hidden="true"><use href="#i-dinheiro"/></svg><span>Valor à venda<strong data-testid="ind-valor"></strong></span></p>
+        <p><svg class="icone" aria-hidden="true"><use href="#i-feito"/></svg><span>Vendidas por completo<strong data-testid="ind-vendidas"></strong></span></p>
+      </div>
       <div class="est-topo">
         <div class="busca">
           <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
           <label class="so-leitor" for="est-busca">Buscar no estoque</label>
           <input id="est-busca" data-testid="est-busca" type="search" placeholder="Buscar no estoque" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         </div>
-        <p class="est-resumo" data-testid="est-resumo" role="status"></p>
+        <div class="grupos" role="group" aria-label="Mostrar">
+          <button type="button" data-testid="est-ver-venda" aria-pressed="true"></button>
+          <button type="button" data-testid="est-ver-vendidas" aria-pressed="false"></button>
+        </div>
       </div>
-      <ul class="est-lista" data-testid="est-lista" aria-label="Cartas cadastradas"></ul>
+      <div class="est-quadro" data-testid="est-quadro">
+        <p class="est-cabeca" aria-hidden="true"><span>Carta</span><span>Coleção</span><span>Versão</span><span>Estado</span><span>Preço</span><span>Quantidade</span></p>
+        <ul class="lista" data-testid="est-lista" aria-label="Cartas cadastradas"></ul>
+      </div>
       <div class="vazio" data-testid="est-vazio" hidden>
-        <span class="vazio-bolso" aria-hidden="true"></span>
         <h2>Nenhuma carta por aqui</h2>
-        <p>Use a aba Cadastrar para colocar cartas à venda ou mude a busca.</p>
+        <p data-testid="est-vazio-texto"></p>
       </div>
     </section>
 
@@ -271,17 +310,33 @@
 
 <template id="tpl-estoque">
   <li class="est-item" data-testid="est-item">
-    <span class="figura"><img data-testid="est-imagem" alt="" width="245" height="337" loading="lazy" decoding="async"></span>
-    <div class="est-texto">
-      <p class="est-nome" data-testid="est-nome"></p>
-      <p class="est-detalhes" data-testid="est-detalhes"></p>
-      <p class="est-valores"><span class="est-preco" data-testid="est-preco"></span> <span class="est-quantidade" data-testid="est-quantidade"></span></p>
+    <div class="est-carta">
+      <span class="figura"><img data-testid="est-imagem" alt="" width="245" height="337" loading="lazy" decoding="async"></span>
+      <div class="est-texto">
+        <p class="est-nome" data-testid="est-nome"></p>
+        <p class="suave"><span data-testid="est-numero"></span><span class="est-junto" data-testid="est-junto"></span></p>
+      </div>
     </div>
-    <div class="est-acoes">
-      <button type="button" class="botao botao-claro" data-testid="est-editar">Editar</button>
-      <button type="button" class="botao botao-claro" data-testid="est-vendida">Marcar vendida</button>
-      <button type="button" class="botao-icone" data-testid="est-excluir" aria-label="Excluir"><svg class="icone" aria-hidden="true"><use href="#i-lixo"/></svg></button>
+    <span class="est-colecao" data-testid="est-colecao"></span>
+    <span class="est-versao" data-testid="est-versao"></span>
+    <span class="est-estado"><span class="estado" data-testid="est-estado"></span></span>
+    <span class="est-numeros"><strong class="preco" data-testid="est-preco"></strong> <span data-testid="est-quantidade"></span></span>
+    <span class="dinheiro est-campo"><span aria-hidden="true">R$</span><input data-testid="est-campo-preco" type="text" inputmode="decimal" autocomplete="off"></span>
+    <input class="est-campo" data-testid="est-campo-quantidade" type="number" inputmode="numeric" min="0" max="999" step="1" autocomplete="off">
+    <button type="button" class="est-editar" data-testid="est-editar"><svg class="icone" aria-hidden="true"><use href="#i-lapis"/></svg></button>
+    <button type="button" class="botao botao-claro" data-testid="est-vender"></button>
+  </li>
+</template>
+
+<template id="tpl-ultima">
+  <li class="ultima" data-testid="ultima">
+    <span class="figura"><img data-testid="ultima-imagem" alt="" width="245" height="337" loading="lazy" decoding="async"></span>
+    <div>
+      <p class="est-nome" data-testid="ultima-nome"></p>
+      <p class="suave" data-testid="ultima-versao"></p>
+      <p class="est-numeros"><span class="estado" data-testid="ultima-estado"></span> <strong class="preco" data-testid="ultima-preco"></strong></p>
     </div>
+    <button type="button" class="botao botao-claro" data-testid="ultima-outra">Outra igual</button>
   </li>
 </template>
 

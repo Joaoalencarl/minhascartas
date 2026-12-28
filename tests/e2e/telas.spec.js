@@ -134,8 +134,10 @@ test.describe('teclado', () => {
     await expect(abrir).toBeFocused();
   });
 
-  test('carrinho fecha com Esc e devolve o foco', async ({ vitrine, page }) => {
+  test('carrinho fecha com Esc e devolve o foco', async ({ vitrine, page }, info) => {
+    test.skip(info.project.name === 'computador', 'no computador o carrinho não é uma janela');
     await vitrine.abrir(TOTAL);
+    await vitrine.adicionar('Pikachu');
     await vitrine.t('abrir-carrinho').focus();
     await page.keyboard.press('Enter');
     await expect(vitrine.t('carrinho')).toBeVisible();
@@ -147,7 +149,8 @@ test.describe('teclado', () => {
   test('Esc na confirmação não exclui', async ({ painel, mundo, page }) => {
     await painel.configurar();
     await painel.aba('estoque');
-    const excluir = painel.itemEstoque('Pikachu').getByTestId('est-excluir');
+    await painel.tocar(painel.itemEstoque('Pikachu').getByTestId('est-editar'));
+    const excluir = painel.t('cad-excluir');
     await excluir.focus();
     await page.keyboard.press('Enter');
     await expect(painel.t('confirmar')).toBeVisible();

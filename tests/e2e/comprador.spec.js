@@ -1,4 +1,4 @@
-import { test, expect, reais, imagemDe, imagensRotas } from '../apoio/teste.js';
+import { test, expect, reais, imagemDe, imagensRotas, lerConversa } from '../apoio/teste.js';
 import { A_VENDA, ADAMO, CHARIZARD, LOJA, MEWTWO, PIKACHU, SEM_IMAGEM } from '../apoio/dados.js';
 
 const TODAS = A_VENDA.map((c) => c.nome).sort();
@@ -78,7 +78,7 @@ test.describe('vitrine', () => {
     await expect(t('detalhe-numero')).toContainText('199/189');
     await expect(t('detalhe-colecao')).toContainText('Estrelas Radiantes');
     await expect(t('detalhe-raridade')).toContainText('Ultra Rara');
-    await expect(t('detalhe-estado')).toHaveText(/\bMP\b|moderat/i);
+    await expect(t('detalhe-estado')).toHaveText('Estado: jogada');
     await expect(t('detalhe-idioma')).toHaveText(/\bPT\b|portugu/i);
     await expect(t('detalhe-acabamento')).toHaveText(/holo/i);
     await expect(t('detalhe-preco')).toHaveText(reais(ADAMO.precoCentavos));
@@ -87,8 +87,16 @@ test.describe('vitrine', () => {
     expect(await imagemDe(t('detalhe-imagem'))).toBe(`${ADAMO.imagem}/high.webp`);
 
     await vitrine.tocar(t('detalhe-adicionar'));
+    await expect(t('detalhe-quantidade')).toHaveText('1');
+    await vitrine.tocar(t('detalhe-mais'));
+    await expect(t('detalhe-quantidade')).toHaveText('2');
+    await expect(t('detalhe-mais'), 'só há 2').toBeDisabled();
+    await vitrine.tocar(t('detalhe-menos'));
+    await vitrine.tocar(t('detalhe-menos'));
+    await expect(t('detalhe-adicionar')).toBeFocused();
+    await vitrine.tocar(t('detalhe-adicionar'));
     await vitrine.esperarContador(1);
-    if (await t('detalhe').isVisible()) await vitrine.tocar(t('detalhe-fechar'));
+    await vitrine.tocar(t('detalhe-fechar'));
     await expect(t('detalhe')).toBeHidden();
   });
 
@@ -153,12 +161,29 @@ test.describe('carrinho', () => {
     await vitrine.tocar(vitrine.item('Charizard ex').getByTestId('item-remover'));
     await expect(vitrine.t('item')).toHaveCount(1);
     await expect(vitrine.t('carrinho-total')).toContainText(reais(1250));
+    await expect(vitrine.t('carrinho-desfazer')).toBeFocused();
+    await vitrine.tocar(vitrine.t('carrinho-desfazer'));
+    await expect(vitrine.t('item')).toHaveCount(2);
+    await expect(vitrine.t('carrinho-total')).toContainText(reais(146250));
+    await expect(vitrine.t('carrinho-desfeito')).toBeHidden();
+
+    // Diminuir a última unidade também remove, com volta.
+    await vitrine.tocar(vitrine.item('Pikachu').getByTestId('item-menos'));
+    await expect(vitrine.item('Pikachu')).toHaveCount(0);
+    await vitrine.tocar(vitrine.t('carrinho-desfazer'));
+    await vitrine.esperarQuantidade('Pikachu', 1);
 
     await vitrine.tocar(vitrine.t('carrinho-limpar'));
     await expect(vitrine.t('item')).toHaveCount(0);
     await expect(vitrine.t('carrinho-vazio')).toBeVisible();
-    await vitrine.tocar(vitrine.t('carrinho-fechar'));
-    await expect(vitrine.t('carrinho')).toBeHidden();
+    await vitrine.tocar(vitrine.t('carrinho-desfazer'));
+    await expect(vitrine.t('item')).toHaveCount(2);
+    await vitrine.tocar(vitrine.t('carrinho-limpar'));
+    if (await vitrine.t('carrinho-fechar').isVisible()) {
+      await vitrine.tocar(vitrine.t('carrinho-fechar'));
+      await expect(vitrine.t('carrinho')).toBeHidden();
+      await expect(vitrine.t('barra-carrinho')).toBeHidden();
+    }
     await vitrine.esperarContador(0);
   });
 
@@ -168,7 +193,10 @@ test.describe('carrinho', () => {
     const insistir = async (loc, vezes) => {
       for (let i = 0; i < vezes; i += 1) if (await loc.isEnabled()) await vitrine.tocar(loc);
     };
-    await insistir(vitrine.carta('Charizard ex').getByTestId('carta-adicionar'), 3);
+    await vitrine.adicionar('Charizard ex');
+    await vitrine.abrirDetalhe('Charizard ex');
+    await insistir(vitrine.t('detalhe-mais'), 2);
+    await vitrine.tocar(vitrine.t('detalhe-fechar'));
     await vitrine.esperarContador(1);
 
     await vitrine.adicionar('Pikachu');
@@ -263,8 +291,7 @@ test.describe('WhatsApp', () => {
     const adamo = cheias.indexOf('1x Ádamo (199/189) · Estrelas Radiantes');
     expect(pikachu, linhas.join('\n')).toBeGreaterThan(0);
     expect(adamo, linhas.join('\n')).toBeGreaterThan(0);
-    // O contrato não diz se a linha traz o preço unitário ou o do conjunto; aceita os dois.
-    expect(cheias[pikachu + 1]).toMatch(/^ {3}EN · SP · Normal · .*R\$ (12|37),50/);
+    expect(cheias[pikachu + 1]).toBe('   EN · SP · Normal · R$ 12,50 cada');
     expect(cheias[adamo + 1]).toBe('   PT · MP · Holo · R$ 29,90');
     expect(cheias.at(-2)).toBe('Total: R$ 67,40 (4 cartas)');
     expect(cheias.at(-1)).toBe('Podemos negociar?');
@@ -273,11 +300,48 @@ test.describe('WhatsApp', () => {
 
   test('carrinho vazio não abre conversa', async ({ vitrine, mundo }) => {
     await vitrine.abrir(5);
-    await vitrine.abrirCarrinho();
-    await expect(vitrine.t('carrinho-vazio')).toBeVisible();
-    const finalizar = vitrine.t('carrinho-finalizar');
-    if (await finalizar.isVisible()) await expect(finalizar).toBeDisabled();
+    await expect(vitrine.t('barra-carrinho')).toBeHidden();
+    await expect(vitrine.t('carrinho-finalizar')).toBeHidden();
+    await expect(vitrine.t('carrinho-finalizar')).toBeDisabled();
     expect(mundo.conversas).toEqual([]);
+  });
+
+  test('proposta e recado vão na mensagem e sobrevivem à recarga', async ({ vitrine, page }) => {
+    await vitrine.abrir(5);
+    await vitrine.adicionar('Charizard ex');
+    await vitrine.abrirCarrinho();
+    await vitrine.t('carrinho-proposta').fill('1300');
+    await vitrine.t('carrinho-recado').fill('Retiro em mãos & pago no Pix');
+    await page.reload();
+    await vitrine.esperarContador(1);
+    await vitrine.abrirCarrinho();
+    await vitrine.tocar(vitrine.t('carrinho-ver-mensagem'));
+    await expect(vitrine.t('carrinho-mensagem')).toContainText('Minha proposta: R$ 1.300,00');
+    const { linhas } = await vitrine.finalizar();
+    expect(linhas.slice(-4)).toEqual(['Total: R$ 1.450,00 (1 carta)', 'Minha proposta: R$ 1.300,00', 'Recado: Retiro em mãos & pago no Pix', 'Podemos negociar?']);
+  });
+
+  test('proposta que não é um valor não é enviada', async ({ vitrine, mundo }) => {
+    await vitrine.abrir(5);
+    await vitrine.adicionar('Charizard ex');
+    await vitrine.abrirCarrinho();
+    await vitrine.t('carrinho-proposta').fill('uns mil');
+    await vitrine.tocar(vitrine.t('carrinho-finalizar'));
+    await expect(vitrine.t('carrinho-proposta-erro')).toBeVisible();
+    await expect(vitrine.t('carrinho-proposta')).toBeFocused();
+    expect(mundo.conversas).toEqual([]);
+    await vitrine.t('carrinho-proposta').fill('');
+    await expect(vitrine.t('carrinho-proposta-erro')).toBeHidden();
+    await vitrine.finalizar();
+  });
+
+  test('perguntar sobre a carta leva o link dela', async ({ vitrine }) => {
+    await vitrine.abrir(5);
+    await vitrine.abrirDetalhe('Pikachu');
+    const { numero, linhas } = lerConversa(await vitrine.t('detalhe-perguntar').getAttribute('href'));
+    expect(numero).toBe('5511987654321');
+    expect(linhas[2]).toBe('1x Pikachu (025/165) · 151');
+    expect(linhas.at(-1)).toMatch(new RegExp(`#carta=${PIKACHU.id}$`));
   });
 });
 
@@ -293,5 +357,84 @@ test.describe('WhatsApp não configurado', () => {
     await expect(vitrine.t('carrinho-motivo')).toHaveText(/whatsapp/i);
     await vitrine.t('carrinho-finalizar').click({ force: true });
     expect(mundo.conversas).toEqual([]);
+    if (await vitrine.t('carrinho-fechar').isVisible()) await vitrine.tocar(vitrine.t('carrinho-fechar'));
+    await vitrine.abrirDetalhe('Charizard ex');
+    await expect(vitrine.t('detalhe-perguntar')).toBeHidden();
   });
+});
+
+test.describe('link da carta', () => {
+  test('abre direto na carta e sai do endereço ao fechar', async ({ vitrine, page }) => {
+    await page.goto(`index.html#carta=${PIKACHU.id}`);
+    await expect(vitrine.t('detalhe-nome')).toHaveText('Pikachu');
+    await vitrine.tocar(vitrine.t('detalhe-fechar'));
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+  });
+
+  test('carta que já saiu da loja: avisa e mostra as outras', async ({ vitrine, page }) => {
+    await page.goto('index.html#carta=nao-existe');
+    await expect(vitrine.t('aviso')).toContainText('não está mais à venda');
+    await expect(vitrine.t('carta')).toHaveCount(5);
+    await expect(vitrine.t('detalhe')).toBeHidden();
+  });
+
+  test('compartilhar: menu do aparelho no toque, link copiado no computador', async ({ vitrine, page }, info) => {
+    await page.addInitScript(() => {
+      window.__enviados = [];
+      Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.__enviados.push(d.url); } });
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__enviados.push(t); } } });
+    });
+    await vitrine.abrir(5);
+    await vitrine.abrirDetalhe('Pikachu');
+    await vitrine.tocar(vitrine.t('detalhe-compartilhar'));
+    await expect.poll(() => page.evaluate(() => window.__enviados)).toEqual([page.url()]);
+    await expect(vitrine.t('detalhe-compartilhar-texto')).toHaveText(info.project.use.hasTouch ? 'Compartilhar' : 'Link copiado');
+  });
+
+  test('amplia a imagem e volta ao detalhe', async ({ vitrine, page }) => {
+    await vitrine.abrir(5);
+    await vitrine.abrirDetalhe('Pikachu');
+    await vitrine.tocar(vitrine.t('detalhe-ampliar'));
+    await expect(vitrine.t('ampliada')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(vitrine.t('ampliada')).toBeHidden();
+    await expect(vitrine.t('detalhe-ampliar')).toBeFocused();
+  });
+});
+
+test('carrinho novo não herda a proposta do anterior; desfazer a mantém', async ({ vitrine }) => {
+  await vitrine.abrir(5);
+  await vitrine.adicionar('Pikachu');
+  await vitrine.abrirCarrinho();
+  await vitrine.t('carrinho-proposta').fill('10');
+  await vitrine.tocar(vitrine.t('carrinho-limpar'));
+  await vitrine.tocar(vitrine.t('carrinho-desfazer'));
+  await expect(vitrine.t('carrinho-proposta')).toHaveValue('10');
+  await vitrine.tocar(vitrine.t('carrinho-limpar'));
+  if (await vitrine.t('carrinho-fechar').isVisible()) await vitrine.tocar(vitrine.t('carrinho-fechar'));
+  await vitrine.adicionar('Mewtwo');
+  await vitrine.abrirCarrinho();
+  await expect(vitrine.t('carrinho-proposta')).toHaveValue('');
+});
+
+test('alargar a tela com o carrinho aberto mantém o Desfazer', async ({ vitrine, page }, info) => {
+  test.skip(info.project.name !== 'tablet', 'é o caso de girar o tablet');
+  await vitrine.abrir(5);
+  await vitrine.adicionar('Pikachu');
+  await vitrine.abrirCarrinho();
+  await vitrine.tocar(vitrine.t('carrinho-limpar'));
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await expect.poll(() => vitrine.t('carrinho').evaluate((d) => d.open && !d.matches(':modal'))).toBe(true);
+  await vitrine.tocar(vitrine.t('carrinho-desfazer'));
+  await expect(vitrine.t('item')).toHaveCount(1);
+});
+
+test('link da carta abre depois de tentar de novo', async ({ vitrine, page, mundo, vigia }) => {
+  vigia.tolerar(/./);
+  mundo.dados.falha = { status: 500 };
+  await page.goto(`index.html#carta=${PIKACHU.id}`);
+  await expect(vitrine.t('erro-carga')).toBeVisible();
+  mundo.dados.falha = null;
+  await vitrine.tocar(vitrine.t('tentar-novamente'));
+  await expect(vitrine.t('detalhe-nome')).toHaveText('Pikachu');
 });

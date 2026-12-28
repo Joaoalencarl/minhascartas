@@ -1,44 +1,59 @@
 # Design
 
-A vitrine é uma folha de fichário: as cartas ficam em bolsos que dividem a mesma costura, sem caixas soltas. Do tablet para cima aparece a margem furada. A arte da carta é a única coisa muito colorida; o resto é quieto.
+Baseado no [Marketplace Design System 2.0](https://www.figma.com/community/file/1312879724202638849), da Codelevate (CC BY 4.0), com adaptações: cor primária `#FFB5C0` e letra Roboto. Só a capa pública do arquivo pôde ser consultada; medidas e peças vieram dela. O crédito fica no rodapé da loja e não deve sair.
+
+Fundo cinza bem claro, cartões brancos de borda fina e rosa só onde há ação ou escolha. A arte da carta é a parte mais colorida da tela.
 
 ## Tokens (`css/base.css`)
 
 | Token | Valor | Uso |
 | - | - | - |
-| `--capa` | `#0f3d44` | topo e botões |
-| `--folha` / `--bolso` / `--costura` | `#dfe8e8` / `#f5f9f9` / `#b9c9ca` | fundo, bolso, linhas |
-| `--tinta` / `--tinta-suave` | `#10282d` / `#466066` | texto |
-| `--preco` | `#ffcb3d` | **só preço** e a linha de estado escolhida, que define o preço |
-| `--conversa` | `#0b7446` | finalizar no WhatsApp |
-| `--nm` `--sp` `--mp` `--hp` `--d` | verde a vermelho | estado, sempre com a sigla |
+| `--primaria` | `#ffb5c0` | topo da loja, botão principal, aba ativa |
+| `--primaria-forte` | `#ff9dac` | passagem do mouse e toque |
+| `--primaria-clara` / `--primaria-fundo` | `#ffe9ec` / `#fff4f5` | item escolhido / lembrete |
+| `--vinho` | `#9d2449` | rosa em texto e cursor; o rosa claro nunca é cor de texto |
+| `--tinta` / `--tinta-suave` | `#111827` / `#5b6472` | texto, foco, carta já no carrinho |
+| `--fundo` / `--cartao` / `--linha` / `--cinza` | `#f9fafb` / `#fff` / `#e5e7eb` / `#f3f4f6` | superfícies |
+| `--campo-borda` | `#858d9b` | borda de campo (3,3:1) |
+| `--raio` / `--raio-cartao` | 8 px / 12 px | controles / cartões |
 
-Letra: títulos e preços na condensada nativa de cada sistema (`--estreita`); texto na fonte do sistema. Nada para baixar. Campos com 16 px ou mais, para o iPhone não dar zoom.
+Texto sobre rosa é sempre `--tinta` (10,7:1); branco sobre rosa não passa no contraste. Estados NM a D vão de verde a vermelho, fundo claro e texto escuro (6,1:1 ou mais), sempre com a sigla.
 
-## Decisões
+Letra: Roboto variável em `assets/fontes/` (licença junto), servida pelo próprio site. Títulos em 600. Campos com 16 px ou mais, para o iPhone não dar zoom.
 
-- Grade: 2 colunas até 599 px, 3 até 767, 4 até 1023, 5 acima. Abaixo de 360 px, preço e botão empilham.
-- Etiqueta: preço e botão + são uma peça só, para comprar sem abrir a carta.
-- Filtros: três seletores nativos em uma linha. Só a busca acompanha a rolagem.
-- Carrinho: fixo no canto inferior direito até 1023 px; na barra da busca acima disso. Abre como folha no celular e como lateral no tablet.
-- Cadastro: ao abrir o formulário, a busca some por CSS; Cancelar traz de volta. Salvar fica preso embaixo.
-- Computador: no cadastro, a carta fica menor para o preço aparecer ao lado da tabela sem rolar.
-- Links sozinhos na linha usam `.link-solto` (44 px de toque).
-- Movimento: só a abertura das janelas e os indicadores de espera.
+## Decisões da loja
+
+- Grade: 2 colunas até 599 px, 3 até 767, 4 acima.
+- O + do cartão soma a primeira unidade. Depois mostra a quantidade e abre o detalhe, onde se muda o número.
+- Barra de baixo (até 1023 px) só aparece com algo no carrinho; ela confirma a adição, sem aviso por cima.
+- Carrinho: folha no celular, lateral no tablet e coluna fixa a partir de 1024 px. É o mesmo `<dialog>`: modal nas telas menores, só com `open` no computador. Estilo de janela vai em `:modal`.
+- Remover não pergunta: remove e oferece Desfazer.
+- O detalhe troca o endereço para `#carta=<id>`, que é o link compartilhado.
+- Proposta e recado ficam guardados com o carrinho e entram na mensagem depois do total.
+
+## Decisões do painel
+
+- Abas no topo até 1023 px; menu lateral acima.
+- Cadastro: preço, quantidade e Salvar presos embaixo. Em tela baixa (teclado aberto) deixam de ser fixos.
+- Excluir fica dentro da edição e pede confirmação. "Vendi 1" e "Repor 1" gravam na hora e oferecem Desfazer.
+- Estoque: a mesma lista vira tabela no computador, com preço e quantidade gravados ao sair do campo. Esc desiste.
+- Avisos embaixo, menos com o formulário aberto, quando vão para cima.
+
+Links sozinhos na linha usam `.link-solto` (44 px de toque). Movimento: só a abertura das janelas e os indicadores de espera.
 
 ## Ganchos além do contrato
 
 | Gancho | Efeito |
 | - | - |
-| `data-estado="NM"` em `carta-estado`, `detalhe-estado`, `ref-linha` | cor do estado |
+| `data-estado="NM"` em `carta-estado`, `est-estado`, `ref-linha` e na escala do detalhe | cor do estado |
 | `data-sem-imagem="Nome"` em `.figura` (pai da imagem) | mostra o verso com o nome (sem o nome em miniaturas) |
-| `data-no-carrinho="true"` em `carta-adicionar` | troca + por ✓ |
-| `data-vendida="true"` em `est-item` | imagem cinza e preço apagado |
+| `data-no-carrinho="true"` em `carta-adicionar` | troca + pela quantidade |
+| `data-vendida="true"` em `est-item` | imagem cinza |
 | `aria-busy="true"` em `grade`, `ref-tabela`, `ref-status`, `cad-status`, `cad-resultados` ou `.botao` | espera |
 | `data-testid="loja-descricao"` | frase do topo; o HTML traz um texto padrão |
 | `aria-selected` nas abas e `hidden` em `#painel-cadastrar`, `#painel-estoque`, `#painel-loja` | troca de aba |
 
-Textos vazios na ficha do detalhe, na observação, em `ref-status` e em `ref-fonte` somem sozinhos. `ref-preco` vazio mostra "Sem preço" ou o esqueleto, se a tabela estiver em espera.
+Textos vazios em `ref-status` e `ref-fonte`, e a caixa da observação sem texto, somem sozinhos. `ref-preco` vazio mostra "Sem preço" ou o esqueleto, se a tabela estiver em espera.
 
 ## Voz
 

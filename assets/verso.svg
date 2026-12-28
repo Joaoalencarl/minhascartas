@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880" width="630" height="880">
-<defs><pattern id="t" width="90" height="126" patternUnits="userSpaceOnUse"><path d="M0 0h90v126H0z" fill="#17505a"/><rect x="9" y="9" width="72" height="108" rx="7" fill="none" stroke="#2b7079" stroke-width="3"/><path d="M45 34 65 63 45 92 25 63z" fill="#0f3d44"/></pattern></defs>
-<rect width="630" height="880" rx="29" fill="#0f3d44"/>
-<rect x="30" y="30" width="570" height="820" rx="14" fill="url(#t)" stroke="#8fb4b8" stroke-width="4"/>
-<rect x="66" y="322" width="498" height="236" rx="12" fill="#f5f9f9" stroke="#0f3d44" stroke-width="12"/>
+<defs><pattern id="t" width="90" height="126" patternUnits="userSpaceOnUse"><path d="M0 0h90v126H0z" fill="#ffc7cf"/><rect x="9" y="9" width="72" height="108" rx="7" fill="none" stroke="#ffb5c0" stroke-width="3"/><path d="M45 34 65 63 45 92 25 63z" fill="#ffb5c0"/></pattern></defs>
+<rect width="630" height="880" rx="29" fill="#ffb5c0"/>
+<rect x="30" y="30" width="570" height="820" rx="14" fill="url(#t)" stroke="#fff" stroke-width="4"/>
+<rect x="66" y="322" width="498" height="236" rx="12" fill="#fff" stroke="#ffb5c0" stroke-width="12"/>
 </svg>

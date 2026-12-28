@@ -1,14 +1,16 @@
 // Aba "Cadastrar": busca no catálogo, formulário da carta e tabela de referência de preço.
 import { converterParaCentavos, euroEmReais } from './cambio.js';
 import { formatarBRL, interpretarPreco, numeroBR } from './dinheiro.js';
-import { ESTADOS, QUANTIDADE_MAXIMA } from './dominio.js';
-import { avisar, clonar, comEspera, escrever, mostrarImagem, mostrarRecado, pegar } from './dom.js';
-import { editarCarta, incluirCarta } from './estoque.js';
+import { ACABAMENTOS, ESTADOS, QUANTIDADE_MAXIMA, resumoVersao } from './dominio.js';
+import { avisar, clonar, comEspera, escrever, escreverEstado, mostrarImagem, mostrarRecado, pegar } from './dom.js';
+import { editarCarta, excluirCarta, incluirCarta } from './estoque.js';
+import { ordenar } from './filtros.js';
 import { consultarPreco } from './preco.js';
 import { descreverFonte, montarTabela } from './referencia.js';
 import { criarTcgdex } from './tcgdex.js';
 
 const TEMPO_DO_DETALHE = 8000;
+const QUANTAS_ULTIMAS = 3;
 const URL_LIGA = 'https://www.ligapokemon.com.br/?view=cards/search&card=';
 
 export function iniciarCadastro(painel) {
@@ -83,6 +85,35 @@ export function iniciarCadastro(painel) {
     terminarBusca();
   }
 
+  /** Atalho para quem cadastra várias cópias da mesma carta. */
+  function desenharUltimas() {
+    const ultimas = ordenar(painel.cartas, 'recentes').slice(0, QUANTAS_ULTIMAS);
+    pegar('ultimas').hidden = !ultimas.length;
+    pegar('ultimas-lista').replaceChildren(...ultimas.map((carta) => {
+      const no = clonar('tpl-ultima');
+      escrever(no, {
+        'ultima-nome': carta.nome,
+        'ultima-versao': [carta.numero, carta.idioma, ACABAMENTOS[carta.acabamento]].filter(Boolean).join(' · '),
+        'ultima-preco': formatarBRL(carta.precoCentavos),
+      });
+      escreverEstado(pegar('ultima-estado', no), carta.estado);
+      mostrarImagem(pegar('ultima-imagem', no), carta.imagem, carta.nome);
+      pegar('ultima-outra', no).setAttribute('aria-label', `Outra igual: cadastrar mais uma ${carta.nome}`);
+      pegar('ultima-outra', no).addEventListener('click', () => copiar(carta));
+      return no;
+    }));
+  }
+
+  /** Abre um cadastro novo já preenchido com os dados de outra carta. */
+  function copiar(carta) {
+    abrir({
+      dados: { ...carta, id: crypto.randomUUID(), criadoEm: '' },
+      valores: { ...carta, preco: numeroBR(carta.precoCentavos), quantidade: 1, observacao: '' },
+      detalhe: null,
+      nova: true,
+    });
+  }
+
   // -------------------------------------------------------- formulário
 
   function editar(carta) {
@@ -97,7 +128,7 @@ export function iniciarCadastro(painel) {
       nova,
       detalhe,
       cancelar: new AbortController(),
-      precoDigitado: !nova, // o preço salvo é uma escolha do vendedor: a referência não mexe nele
+      precoDigitado: Boolean(valores.preco), // o preço já salvo é uma escolha do vendedor: a referência não mexe nele
       resultado: null,
       reaisPorEuro: null,
       tentativa: undefined, // carta nova já enviada ao GitHub, talvez sem resposta
@@ -109,6 +140,7 @@ export function iniciarCadastro(painel) {
     campos.quantidade.min = nova ? 1 : 0;
     for (const [sigla, { radio }] of linhas) radio.checked = sigla === valores.estado;
     pegar('ref-liga').href = URL_LIGA + encodeURIComponent(dados.nome);
+    pegar('cad-excluir').hidden = nova;
     pegar('cad-salvar').textContent = nova ? 'Salvar carta' : 'Salvar mudanças';
     mostrarRecado(pegar('cad-erro'), '');
     form.hidden = false;
@@ -152,7 +184,7 @@ export function iniciarCadastro(painel) {
   }
 
   function salvar() {
-    return comEspera([pegar('cad-salvar'), pegar('cad-cancelar')], async () => {
+    return comEspera([pegar('cad-salvar'), pegar('cad-cancelar'), pegar('cad-excluir')], async () => {
       const alvo = aberta;
       mostrarRecado(pegar('cad-erro'), '');
       try {
@@ -174,6 +206,37 @@ export function iniciarCadastro(painel) {
         mostrarRecado(pegar('cad-erro'), erro.message);
       }
     });
+  }
+
+  async function excluir() {
+    const alvo = aberta;
+    const { id, nome } = alvo.dados;
+    const sim = await painel.confirmar({
+      titulo: 'Excluir esta carta?',
+      texto: `${nome} (${resumoVersao(alvo.dados)}) sai da loja e do estoque. Não dá para desfazer.`,
+      acao: 'Excluir',
+    });
+    if (!sim || aberta !== alvo) return;
+    await comEspera([pegar('cad-excluir'), pegar('cad-salvar'), pegar('cad-cancelar')], async () => {
+      mostrarRecado(pegar('cad-erro'), '');
+      try {
+        await painel.gravarCartas((json) => excluirCarta(json, id), `Exclui ${nome}`);
+        if (aberta === alvo) {
+          fechar();
+          painel.abrirAba('estoque');
+        }
+        avisar(`${nome} foi excluída. A loja pública atualiza em cerca de 1 minuto.`);
+      } catch (erro) {
+        mostrarRecado(pegar('cad-erro'), erro.message);
+      }
+    });
+  }
+
+  /** Botões − e +: param nos limites do campo. */
+  function somarQuantidade(delta) {
+    const campo = campos.quantidade;
+    const nova = (Number.parseInt(campo.value, 10) || 0) + delta;
+    campo.value = Math.min(QUANTIDADE_MAXIMA, Math.max(Number(campo.min), nova));
   }
 
   // -------------------------------------------------------- referência
@@ -292,10 +355,13 @@ export function iniciarCadastro(painel) {
     fechar();
     if (!nova) painel.abrirAba('estoque');
   });
+  pegar('cad-excluir').addEventListener('click', excluir);
+  pegar('cad-menos').addEventListener('click', () => somarQuantidade(-1));
+  pegar('cad-mais').addEventListener('click', () => somarQuantidade(1));
   campos.preco.addEventListener('input', () => (aberta.precoDigitado = campos.preco.value.trim() !== ''));
   for (const nome of ['idioma', 'acabamento']) campos[nome].addEventListener('change', desenharTabela);
   campos['nm-manual'].addEventListener('input', desenharTabela);
   pegar('ref-atualizar').addEventListener('click', () => carregarPreco(aberta, true));
 
-  return { editar, fechar, limparBusca };
+  return { editar, fechar, limparBusca, desenharUltimas };
 }

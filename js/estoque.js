@@ -1,5 +1,5 @@
 // Mudanças no cartas.json, sempre por id e sem tocar nas outras entradas (nem nas que este código não entende).
-import { validarCarta } from './dominio.js';
+import { QUANTIDADE_MAXIMA, validarCarta } from './dominio.js';
 import { ErroMescla, mudancasDe } from './mescla.js';
 
 const ROTULOS = { idioma: 'o idioma', acabamento: 'o acabamento', estado: 'o estado', precoCentavos: 'o preço', quantidade: 'a quantidade', observacao: 'a observação' };
@@ -36,10 +36,15 @@ export function editarCarta(json, base, editada) {
   return { ...arquivo, cartas: arquivo.cartas.map((c) => (c === existente ? { ...c, ...mudancas, atualizadoEm: editada.atualizadoEm } : c)) };
 }
 
-export function marcarVendida(json, { id, nome }, agora) {
+/** Vende (-1) ou repõe (+1) contando a partir do estoque atual, que pode ter mudado em outro aparelho. */
+export function somarUnidades(json, { id, nome }, delta, agora) {
   const arquivo = abrir(json);
-  achar(arquivo, id, nome);
-  return { ...arquivo, cartas: arquivo.cartas.map((c) => (c?.id === id ? { ...c, quantidade: 0, atualizadoEm: agora } : c)) };
+  const atual = achar(arquivo, id, nome);
+  if (atual.atualizadoEm === agora) return json; // esta mesma venda já foi gravada e só a resposta se perdeu
+  const quantidade = atual.quantidade + delta;
+  if (quantidade < 0) throw new ErroMescla(`Nada foi salvo: ${nome} já está vendida.`);
+  if (quantidade > QUANTIDADE_MAXIMA) throw new ErroMescla(`Nada foi salvo: o limite é de ${QUANTIDADE_MAXIMA} unidades.`);
+  return { ...arquivo, cartas: arquivo.cartas.map((c) => (c?.id === id ? { ...c, quantidade, atualizadoEm: agora } : c)) };
 }
 
 export function excluirCarta(json, id) {

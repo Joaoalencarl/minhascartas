@@ -15,13 +15,19 @@ export function iniciarLoja(painel) {
     campo('whatsapp').value = formatarWhatsapp(whatsapp);
     campo('descricao').value = descricao;
     for (const { sigla } of ESTADOS) pegar(`loja-pct-${sigla}`).value = percentuais[sigla];
+    pegar('falta-whatsapp').hidden = Boolean(whatsapp);
   }
+
+  const lerWhatsapp = (texto) => {
+    const numero = normalizarWhatsapp(texto);
+    if (numero === null) throw new Error('Confira o WhatsApp: use DDD e número, como (11) 91234-5678.');
+    return numero;
+  };
 
   function lerCampos() {
     const nome = campo('nome').value.trim();
     if (!nome) throw new Error('Dê um nome para a loja.');
-    const whatsapp = normalizarWhatsapp(campo('whatsapp').value);
-    if (whatsapp === null) throw new Error('Confira o WhatsApp: use DDD e número, como (11) 91234-5678.');
+    const whatsapp = lerWhatsapp(campo('whatsapp').value);
     const percentuais = Object.fromEntries(ESTADOS.map(({ sigla }) => [sigla, Number(pegar(`loja-pct-${sigla}`).value)]));
     const errado = ESTADOS.find(({ sigla }) => !percentualValido(percentuais[sigla]));
     if (errado) throw new Error(`O percentual de ${errado.sigla} precisa ser um número inteiro de 1 a 200.`);
@@ -39,6 +45,28 @@ export function iniciarLoja(painel) {
         avisar('Dados salvos. A loja pública atualiza em cerca de 1 minuto.');
       } catch (erro) {
         mostrarRecado(pegar('loja-erro'), erro.message);
+      }
+    });
+  });
+
+  // Cartão "Falta o seu WhatsApp", na aba Cadastrar: grava só o número.
+  pegar('falta-whatsapp').addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    comEspera([pegar('falta-salvar')], async () => {
+      mostrarRecado(pegar('falta-erro'), '');
+      try {
+        const whatsapp = lerWhatsapp(pegar('falta-numero').value);
+        if (!whatsapp) throw new Error('Digite o número com DDD.');
+        await painel.gravarLoja((json) => editarLoja(json, painel.loja, { ...painel.loja, whatsapp }), 'Cadastra o WhatsApp');
+        // Só o WhatsApp muda na aba Loja: o que estiver digitado nos outros campos continua lá.
+        base = { ...base, whatsapp: painel.loja.whatsapp };
+        campo('whatsapp').value = formatarWhatsapp(base.whatsapp);
+        pegar('falta-numero').value = '';
+        pegar('falta-whatsapp').hidden = true;
+        pegar('cad-busca').focus({ preventScroll: true });
+        avisar('WhatsApp salvo. A loja pública atualiza em cerca de 1 minuto.');
+      } catch (erro) {
+        mostrarRecado(pegar('falta-erro'), erro.message);
       }
     });
   });

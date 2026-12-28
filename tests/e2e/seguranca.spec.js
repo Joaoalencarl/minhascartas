@@ -88,8 +88,8 @@ test.describe('texto hostil', () => {
     await painel.configurar();
     await painel.aba('estoque');
     await expect(painel.t('est-nome')).toHaveText(NOME);
-    await painel.tocar(painel.t('est-excluir'));
-    await expect(painel.t('confirmar')).toBeVisible();
+    await inerte(page);
+    await painel.pedirExclusao(NOME);
     await inerte(page);
   });
 

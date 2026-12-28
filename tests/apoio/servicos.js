@@ -52,6 +52,8 @@ export class Mundo {
       falhaDeLeitura: null, // status a devolver nos GET
       falhaDeEscrita: null, // status a devolver nos PUT
       sempreConflito: false,
+      perderProximaResposta: false, // grava, mas o painel recebe 502
+      segurarPut: null, // promessa que os PUT esperam antes de gravar
       antesDoProximoPut: null, // simula outro aparelho gravando no meio
       leituras: [],
       puts: [], // { caminho, status, dados }
@@ -119,6 +121,7 @@ export class Mundo {
     } else if (req.method() === 'OPTIONS') {
       resposta = { status: 204, headers: CORS, body: '' };
     } else {
+      if (req.method() === 'PUT') await this.github.segurarPut;
       resposta = this.servirExterno(req, url);
     }
 
@@ -231,6 +234,10 @@ export class Mundo {
     }
     this.arquivos.set(caminho, texto);
     anotar(atual === undefined ? 201 : 200);
+    if (this.github.perderProximaResposta) {
+      this.github.perderProximaResposta = false;
+      return json(502, { message: 'Bad Gateway' });
+    }
     return json(atual === undefined ? 201 : 200, {
       content: { name: caminho.split('/').at(-1), path: caminho, sha: shaDe(texto), size: Buffer.byteLength(texto) },
       commit: { sha: shaDe(`${texto}commit`), message: corpo.message },

@@ -90,19 +90,83 @@ for (const [momento, noOutroAparelho] of MOMENTOS) {
   });
 }
 
-test('marcar vendida com 3 unidades pede confirmação; cancelar mantém, confirmar zera', async ({ painel, mundo, vigia }) => {
+test('"Vendi 1" desconta do que está gravado agora, e Desfazer devolve só essa unidade', async ({ painel, mundo }) => {
   await painel.aba('estoque');
-  const vendida = painel.itemEstoque('Pikachu').getByTestId('est-vendida');
-  await painel.tocar(vendida);
-  await expect(painel.t('confirmar')).toBeVisible();
-  await painel.tocar(painel.t('confirmar-nao'));
-  await expect(painel.t('confirmar')).toBeHidden();
-  expect(mundo.github.puts).toEqual([]);
-  expect(doMundo(mundo, PIKACHU.id).quantidade).toBe(3);
-
-  await painel.tocar(vendida);
-  await painel.tocar(painel.t('confirmar-sim'));
-  await expect.poll(() => doMundo(mundo, PIKACHU.id).quantidade).toBe(0);
+  mundo.mudarCarta(PIKACHU.id, { quantidade: 2 }); // o outro aparelho já vendeu uma
+  await painel.tocar(painel.itemEstoque('Pikachu').getByTestId('est-vender'));
+  await expect.poll(() => doMundo(mundo, PIKACHU.id).quantidade).toBe(1);
+  await expect(painel.t('aviso')).toContainText('resta 1');
+  await painel.tocar(painel.t('aviso-acao'));
+  await expect.poll(() => doMundo(mundo, PIKACHU.id).quantidade).toBe(2);
   expect(outras(mundo.cartas, PIKACHU.id)).toEqual(outras(CARTAS, PIKACHU.id));
-  expect(vigia.dialogosNativos).toEqual([]);
+});
+
+test('"Vendi 1" numa carta que o outro aparelho já esgotou é recusado', async ({ painel, mundo }) => {
+  await painel.aba('estoque');
+  mundo.mudarCarta(CHARIZARD.id, { quantidade: 0 });
+  await painel.tocar(painel.itemEstoque('Charizard ex').getByTestId('est-vender'));
+  await expect(painel.t('aviso')).toContainText('já está vendida');
+  expect(doMundo(mundo, CHARIZARD.id).quantidade).toBe(0);
+});
+
+test('"Vendi 1" repetido depois de uma resposta perdida desconta uma vez só', async ({ painel, mundo }) => {
+  await painel.aba('estoque');
+  const vender = painel.itemEstoque('Pikachu').getByTestId('est-vender');
+  mundo.github.perderProximaResposta = true;
+  await painel.tocar(vender);
+  await expect(painel.t('aviso')).toHaveAttribute('data-tom', 'erro');
+  expect(doMundo(mundo, PIKACHU.id).quantidade).toBe(2);
+  await painel.tocar(vender);
+  await expect(painel.t('aviso')).toContainText('restam 2');
+  expect(doMundo(mundo, PIKACHU.id).quantidade).toBe(2);
+  await painel.tocar(vender); // agora é outra venda
+  await expect(painel.t('aviso')).toContainText('resta 1');
+  expect(doMundo(mundo, PIKACHU.id).quantidade).toBe(1);
+});
+
+test('venda na fila continua travada quando outra carta termina de gravar', async ({ painel, mundo }) => {
+  await painel.aba('estoque');
+  let soltar;
+  const botao = (nome) => painel.itemEstoque(nome).getByTestId('est-vender');
+  mundo.github.segurarPut = new Promise((ok) => { soltar = ok; });
+  await painel.tocar(botao('Pikachu'));
+  await painel.tocar(botao('Ádamo'));
+  // Solta só a primeira: a segunda fica presa na promessa nova.
+  let soltarSegunda;
+  const primeira = soltar;
+  mundo.github.segurarPut = new Promise((ok) => { soltarSegunda = ok; });
+  primeira();
+  await expect.poll(() => doMundo(mundo, PIKACHU.id).quantidade).toBe(2);
+  await expect(botao('Pikachu')).toBeEnabled();
+  await expect(botao('Ádamo')).toBeDisabled();
+  soltarSegunda();
+  await expect(botao('Ádamo')).toBeEnabled();
+  expect(mundo.cartas.find((c) => c.nome === 'Ádamo').quantidade).toBe(1);
+});
+
+test('número digitado na tabela não passa por cima da venda feita no outro aparelho', async ({ painel, mundo }, info) => {
+  test.skip(info.project.name !== 'computador', 'os campos na linha só existem no computador');
+  await painel.aba('estoque');
+  let soltar;
+  mundo.github.segurarPut = new Promise((ok) => { soltar = ok; });
+  await painel.tocar(painel.itemEstoque('Ádamo').getByTestId('est-vender'));
+  const quantidade = painel.itemEstoque('Pikachu').getByTestId('est-campo-quantidade');
+  await quantidade.fill('2');
+  mundo.mudarCarta(PIKACHU.id, { quantidade: 1 });
+  soltar();
+  await expect(painel.t('aviso')).toContainText('Ádamo');
+  await expect(quantidade).toHaveValue('2');
+  await expect(quantidade).toBeFocused();
+  await quantidade.press('Enter');
+  await expect(painel.t('aviso')).toHaveAttribute('data-tom', 'erro');
+  expect(doMundo(mundo, PIKACHU.id).quantidade).toBe(1);
+  await expect(quantidade).toHaveValue('1');
+});
+
+test('sair esconde o Desfazer', async ({ painel }) => {
+  await painel.aba('estoque');
+  await painel.tocar(painel.itemEstoque('Pikachu').getByTestId('est-vender'));
+  await expect(painel.t('aviso-acao')).toBeVisible();
+  await painel.tocar(painel.t('sair'));
+  await expect(painel.t('aviso')).toBeHidden();
 });

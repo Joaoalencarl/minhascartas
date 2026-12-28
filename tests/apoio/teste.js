@@ -110,19 +110,27 @@ class Vitrine {
   }
 
   async adicionar(nome, vezes = 1) {
-    const botao = this.carta(nome).getByTestId('carta-adicionar');
-    for (let i = 0; i < vezes; i += 1) await this.tocar(botao);
+    // O primeiro toque soma; com a carta no carrinho, o botão abre o detalhe.
+    await this.tocar(this.carta(nome).getByTestId('carta-adicionar'));
+    if (vezes < 2) return;
+    await this.tocar(this.carta(nome).getByTestId('carta-adicionar'));
+    await expect(this.t('detalhe')).toBeVisible();
+    for (let i = 1; i < vezes; i += 1) await this.tocar(this.t('detalhe-mais'));
+    await expect(this.t('detalhe-quantidade')).toHaveText(String(vezes));
+    await this.tocar(this.t('detalhe-fechar'));
+    await expect(this.t('detalhe')).toBeHidden();
   }
 
   async contador() {
-    const c = this.t('carrinho-contador');
-    return await c.isVisible() ? numero(c) : 0;
+    for (const id of ['carrinho-quantidade', 'carrinho-contador']) if (await this.t(id).isVisible()) return numero(this.t(id));
+    return 0;
   }
 
   async esperarContador(n) { await expect.poll(() => this.contador(), { message: 'carrinho-contador' }).toBe(n); }
 
   async abrirCarrinho() {
-    await this.tocar(this.t('abrir-carrinho'));
+    // No computador ele já fica aberto ao lado das cartas.
+    if (await this.t('abrir-carrinho').isVisible()) await this.tocar(this.t('abrir-carrinho'));
     await expect(this.t('carrinho')).toBeVisible();
   }
 
@@ -258,6 +266,13 @@ class Painel extends Vitrine {
 
   itemEstoque(nome) {
     return this.t('est-item').filter({ has: this.t('est-nome').filter({ hasText: exato(nome) }) });
+  }
+
+  /** Abre a edição da carta e toca em "Excluir esta carta". */
+  async pedirExclusao(nome) {
+    if (!await this.t('cad-form').isVisible()) await this.tocar(this.itemEstoque(nome).getByTestId('est-editar'));
+    await this.tocar(this.t('cad-excluir'));
+    await expect(this.t('confirmar')).toBeVisible();
   }
 
   armazenamento() {
