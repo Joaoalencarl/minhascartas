@@ -1,0 +1,28 @@
+{
+  "pedido": "e52153a5-146c-4a39-a846-c1a7e79878e7",
+  "carta": "sm9-53",
+  "status": "ok",
+  "mensagem": "Há 2 versões com este código; confira se o preço é o da sua.",
+  "jornadaId": 121822,
+  "atualizadoEm": "2026-12-29T11:27:00.961Z",
+  "mercado": {
+    "centavos": 55000,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "damaged",
+      "idioma": "EN",
+      "acabamento": "normal",
+      "menorCentavos": 55000,
+      "anuncios": 1
+    },
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "normal",
+      "menorCentavos": 120000,
+      "anuncios": 1
+    }
+  ]
+}
