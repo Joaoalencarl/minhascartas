@@ -4698,6 +4698,24 @@
       "observacao": "",
       "criadoEm": "2026-12-29T11:35:27.290Z",
       "atualizadoEm": "2026-12-29T11:35:27.290Z"
+    },
+    {
+      "id": "f0483a24-fa8d-4af0-9a97-e569ea270da9",
+      "carta": "me01-164",
+      "nome": "Mega Kangaskhan ex",
+      "numero": "164/132",
+      "colecao": "Megaevolução",
+      "colecaoId": "me01",
+      "raridade": "Ultra Rara",
+      "imagem": "https://assets.tcgdex.net/pt/me/me01/164",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "estado": "NM",
+      "precoCentavos": 8500,
+      "quantidade": 1,
+      "observacao": "",
+      "criadoEm": "2026-12-29T11:38:53.568Z",
+      "atualizadoEm": "2026-12-29T11:38:53.568Z"
     }
   ]
 }
