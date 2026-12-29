@@ -1,0 +1,21 @@
+{
+  "pedido": "cc6b01cc-7525-477b-a349-63f0ca196fbc",
+  "carta": "sv03-202",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 127638,
+  "atualizadoEm": "2026-12-29T13:00:49.074Z",
+  "mercado": {
+    "centavos": 51108,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "EN",
+      "acabamento": "holo",
+      "menorCentavos": 51108,
+      "anuncios": 1
+    }
+  ]
+}
