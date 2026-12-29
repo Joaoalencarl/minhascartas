@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { avisoDaImagem, imagemSegura, linguaTrocada, resumoVersao, urlImagem, validarCarta, validarCartas, validarLoja } from '../../js/dominio.js';
+import { avisoDaImagem, imagemSegura, linguaTrocada, outraVersao, resumoVersao, urlImagem, validarCarta, validarCartas, validarLoja } from '../../js/dominio.js';
 import { CARTA } from './apoio.js';
 
 test('aceita a carta do contrato sem mudar nada', () => assert.deepEqual(validarCarta(CARTA), CARTA));
@@ -45,4 +45,13 @@ test('avisa quando a imagem é de outra língua', () => {
   assert.equal(avisoDaImagem(com('pt', 'EN')), 'Imagem em português');
   assert.equal(linguaTrocada(com('xx', 'PT')), 'outra língua');
   assert.equal(linguaTrocada({ idioma: 'PT', imagem: '' }), '');
+});
+
+test('imagem de outra versão da carta é reconhecida pelo endereço', () => {
+  const com = (carta, caminho) => ({ carta, idioma: 'PT', imagem: caminho && `https://assets.tcgdex.net/${caminho}` });
+  assert.equal(outraVersao(com('mep-084', 'pt/me/mep/084')), false);
+  assert.equal(outraVersao(com('swsh9tg-TG17', 'pt/swsh/swsh9/TG17')), false);
+  assert.equal(outraVersao(com('mep-084', '')), false);
+  assert.equal(avisoDaImagem(com('mep-084', 'pt/me/me05/039')), 'Imagem de outra versão');
+  assert.equal(avisoDaImagem(com('30th-c-002', 'en/ex/ex1/5')), 'Imagem de outra versão');
 });

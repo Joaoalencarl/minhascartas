@@ -62,8 +62,17 @@ export function linguaTrocada({ imagem, idioma }) {
   return possui(NOMES_DE_LINGUA, lingua) ? NOMES_DE_LINGUA[lingua] : 'outra língua';
 }
 
+/** Se a imagem é de outra versão da carta: o endereço termina em coleção/número e não bate com o código dela. */
+export function outraVersao({ imagem, carta }) {
+  const segura = imagemSegura(imagem);
+  if (!segura || !carta) return false;
+  // As galerias (TG, GG) ficam na pasta da coleção principal.
+  return segura.split('/').slice(-2).join('-') !== carta.replace(/^(swsh[\d.]+)(tg|gg)-/, '$1-');
+}
+
 /** Aviso curto que vai sobre a imagem. */
 export function avisoDaImagem(carta) {
+  if (outraVersao(carta)) return 'Imagem de outra versão';
   const lingua = linguaTrocada(carta);
   return lingua && `Imagem em ${lingua}`;
 }

@@ -48,7 +48,7 @@ Links sozinhos na linha usam `.link-solto` (44 px de toque). Movimento: só a ab
 | Gancho | Efeito |
 | - | - |
 | `data-estado="NM"` em `carta-estado`, `est-estado`, `ref-linha` e na escala do detalhe | cor do estado |
-| `data-aviso="Imagem em inglês"` em `.figura` | faixa escura no pé da imagem emprestada de outra língua (some em miniaturas) |
+| `data-aviso="Imagem em inglês"` em `.figura` | faixa escura no pé da imagem emprestada de outra língua ou de outra versão (`Imagem de outra versão`) (some em miniaturas) |
 | `data-sem-imagem="Nome"` em `.figura` (pai da imagem) | mostra o verso com o nome (sem o nome em miniaturas) |
 | `data-no-carrinho="true"` em `carta-passos` | botão escuro: a carta está no carrinho |
 | `data-ativo="true"` em `busca-abrir` | lupa rosa: há busca em uso com o campo fechado |

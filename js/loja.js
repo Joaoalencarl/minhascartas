@@ -3,7 +3,7 @@ import { criarArmazenamento } from './armazenamento.js';
 import { adicionar, contarCartas, definirQuantidade, linhas, quantidadeNoCarrinho, reconciliar, remover, totais, validarCarrinho } from './carrinho.js';
 import { ARQUIVO_CARTAS, ARQUIVO_LOJA, PREFIXO } from './config.js';
 import { formatarBRL, interpretarPreco } from './dinheiro.js';
-import { ACABAMENTOS, avisoDaImagem, ESTADOS, estadoPorSigla, IDIOMAS, linguaTrocada, LOJA_PADRAO, resumoVersao, validarCartas, validarLoja } from './dominio.js';
+import { ACABAMENTOS, avisoDaImagem, ESTADOS, estadoPorSigla, IDIOMAS, linguaTrocada, LOJA_PADRAO, outraVersao, resumoVersao, validarCartas, validarLoja } from './dominio.js';
 import { avisar, clonar, escrever, escreverEstado, mostrarImagem, mostrarRecado, pegar, prepararDialogo } from './dom.js';
 import { colecoesDe, filtrar, numerosDePagina, ordenar, paginar } from './filtros.js';
 import { plural } from './texto.js';
@@ -253,6 +253,8 @@ function desenharDetalhe() {
   const c = cartaAberta;
   const estado = estadoPorSigla(c.estado);
   const lingua = linguaTrocada(c);
+  const avisoLingua = lingua && `A imagem é da versão em ${lingua}. A carta à venda é em ${IDIOMAS[c.idioma].toLowerCase()}.`;
+  const avisoVersao = `A imagem é de outra versão desta carta${lingua && `, em ${lingua}`}. O desenho pode ser diferente: peça uma foto ao vendedor.`;
   escrever(el.detalhe, {
     'detalhe-nome': c.nome,
     'detalhe-numero': c.numero,
@@ -265,7 +267,7 @@ function desenharDetalhe() {
     'detalhe-preco': formatarBRL(c.precoCentavos),
     'detalhe-disponivel': plural(c.quantidade, 'disponível', 'disponíveis'),
     'detalhe-observacao': c.observacao,
-    'detalhe-imagem-aviso': lingua && `A imagem é da versão em ${lingua}. A carta à venda é em ${IDIOMAS[c.idioma].toLowerCase()}.`,
+    'detalhe-imagem-aviso': outraVersao(c) ? avisoVersao : avisoLingua,
   });
   el['detalhe-escala'].replaceChildren(...ESTADOS.map(({ sigla }) => {
     const degrau = document.createElement('span');
