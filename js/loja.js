@@ -13,7 +13,7 @@ const TEMPO_LIMITE = 15_000;
 const armazenamento = criarArmazenamento();
 const el = Object.fromEntries(
   [
-    'loja-nome', 'loja-descricao', 'busca', 'busca-abrir', 'filtros-ativos', 'paginas', 'paginas-numeros', 'pagina-atual', 'pagina-anterior', 'pagina-proxima', 'filtro-colecao', 'filtro-estado', 'filtro-idioma', 'ordenar', 'limpar-filtros',
+    'loja-nome', 'loja-descricao', 'busca', 'filtros-ativos', 'paginas', 'paginas-numeros', 'pagina-atual', 'pagina-anterior', 'pagina-proxima', 'filtro-colecao', 'filtro-estado', 'filtro-idioma', 'ordenar', 'limpar-filtros',
     'resultado-contagem', 'grade', 'vazio-loja', 'vazio-busca', 'erro-carga', 'tentar-novamente',
     'barra-carrinho', 'barra-total', 'abrir-carrinho', 'carrinho-contador', 'carrinho-recado-barra',
     'detalhe', 'detalhe-fechar', 'detalhe-adicionar', 'detalhe-passos', 'detalhe-menos', 'detalhe-mais', 'detalhe-quantidade',
@@ -141,7 +141,6 @@ function desenharGrade() {
   el['limpar-filtros'].hidden = !filtrando;
   el['resultado-contagem'].textContent = filtrando ? `${achadas.length} de ${contarCartas(cartas.length)}` : contarCartas(cartas.length);
   el['filtros-ativos'].textContent = filtrosAtivos().join(' · ');
-  el['busca-abrir'].dataset.ativo = String(Boolean(el.busca.value.trim()));
   desenharPaginas(paginacao.total);
   marcarNoCarrinho();
 }
@@ -181,15 +180,10 @@ function refazerBusca() {
   voltarAoInicio();
 }
 
-/** A barra de filtros acompanha a rolagem: mostra o começo do resultado se ele ficou para cima. */
+/** Mostra os filtros e o começo do resultado, se ficaram para cima. */
 function voltarAoInicio() {
   const lista = document.getElementById('cartas');
   if (lista.getBoundingClientRect().top < 0) lista.scrollIntoView();
-}
-
-function abrirBusca(abrir) {
-  el['busca-abrir'].setAttribute('aria-expanded', String(abrir));
-  if (abrir) el.busca.focus();
 }
 
 /** Um item: − +. No limite do estoque, a quantidade ocupa o lugar do +. */
@@ -498,18 +492,11 @@ function finalizar() {
 // --------------------------------------------------------------- eventos
 
 el.busca.addEventListener('input', refazerBusca);
-el.busca.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || !el['busca-abrir'].checkVisibility()) return;
-  abrirBusca(false);
-  el['busca-abrir'].focus();
-});
-el['busca-abrir'].addEventListener('click', () => abrirBusca(el['busca-abrir'].getAttribute('aria-expanded') !== 'true'));
 el['pagina-anterior'].addEventListener('click', () => irParaPagina(pagina - 1));
 el['pagina-proxima'].addEventListener('click', () => irParaPagina(pagina + 1));
 for (const id of [...FILTROS.slice(1), 'ordenar']) el[id].addEventListener('change', refazerBusca);
 el['limpar-filtros'].addEventListener('click', () => {
   for (const id of FILTROS) el[id].value = '';
-  abrirBusca(false);
   refazerBusca();
   document.getElementById('cartas').focus({ preventScroll: true });
 });

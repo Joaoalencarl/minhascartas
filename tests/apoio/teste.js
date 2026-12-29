@@ -114,12 +114,6 @@ class Vitrine {
     await expect(this.carta(nome).getByTestId('carta-no-carrinho')).toHaveText(String(vezes));
   }
 
-  /** No celular e no tablet pequeno o campo abre pelo ícone de lupa. */
-  async procurar(texto) {
-    if (!await this.t('busca').isVisible()) await this.tocar(this.t('busca-abrir'));
-    await this.t('busca').fill(texto);
-  }
-
   async contador() {
     for (const id of ['carrinho-quantidade', 'carrinho-contador']) if (await this.t(id).isVisible()) return numero(this.t(id));
     return 0;

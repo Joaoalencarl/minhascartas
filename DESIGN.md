@@ -26,8 +26,8 @@ Letra: Roboto variável em `assets/fontes/` (licença junto), servida pelo próp
 - Grade: 2 colunas até 599 px, 3 até 767, 4 acima.
 - Botão do cartão: `+`; com uma unidade, `− +`; com duas ou mais, `− 2 +`; no limite do estoque, `− 3` (a quantidade ocupa o lugar do +).
 - 40 cartas por página. Filtro, busca ou ordem voltam à primeira. A loja abre pelo maior preço.
-- Barra de baixo: busca, filtros, ordem e limpar, só com ícones (nome em `aria-label` e `title`). Ícone rosa é filtro em uso; o que foi escolhido aparece por extenso ao lado da contagem. O seletor do próprio aparelho cobre o ícone, invisível. A busca abre pela lupa até 1023 px e fica sempre aberta acima.
-- O carrinho entra nessa barra até 1023 px, só quando há algo nele, e confirma a adição, sem aviso por cima.
+- Busca, filtros, ordem e limpar ficam juntos logo acima das cartas e rolam com a página. São ícones (nome em `aria-label` e `title`), menos a busca. Ícone rosa é filtro em uso; o que foi escolhido aparece por extenso ao lado da contagem. O seletor do próprio aparelho cobre o ícone, invisível.
+- Barra de baixo (até 1023 px) só aparece com algo no carrinho; ela confirma a adição, sem aviso por cima.
 - Carrinho: folha no celular, lateral no tablet e coluna fixa a partir de 1024 px. É o mesmo `<dialog>`: modal nas telas menores, só com `open` no computador. Estilo de janela vai em `:modal`.
 - Remover não pergunta: remove e oferece Desfazer.
 - O detalhe troca o endereço para `#carta=<id>`, que é o link compartilhado.
@@ -51,7 +51,6 @@ Links sozinhos na linha usam `.link-solto` (44 px de toque). Movimento: só a ab
 | `data-aviso="Imagem em inglês"` em `.figura` | faixa escura no pé da imagem emprestada de outra língua ou de outra versão (`Imagem de outra versão`) (some em miniaturas) |
 | `data-sem-imagem="Nome"` em `.figura` (pai da imagem) | mostra o verso com o nome (sem o nome em miniaturas) |
 | `data-no-carrinho="true"` em `carta-passos` | botão escuro: a carta está no carrinho |
-| `data-ativo="true"` em `busca-abrir` | lupa rosa: há busca em uso com o campo fechado |
 | `data-vendida="true"` em `est-item` | imagem cinza |
 | `aria-busy="true"` em `grade`, `ref-tabela`, `ref-status`, `cad-status`, `cad-resultados` ou `.botao` | espera |
 | `data-testid="loja-descricao"` | frase do topo; o HTML traz um texto padrão |

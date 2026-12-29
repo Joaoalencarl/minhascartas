@@ -23,18 +23,18 @@ test.describe('vitrine', () => {
   test('busca ignora acentos e maiúsculas e limpar restaura tudo', async ({ vitrine }) => {
     await vitrine.abrir(5);
     for (const termo of ['adamo', 'ÁDAMO']) {
-      await vitrine.procurar(termo);
+      await vitrine.t('busca').fill(termo);
       await expect(vitrine.t('carta')).toHaveCount(1);
       expect(await vitrine.nomes()).toEqual(['Ádamo']);
       await expect(vitrine.t('resultado-contagem')).toHaveText(/(^|\D)1(\D|$)/);
     }
-    await vitrine.procurar('');
+    await vitrine.t('busca').fill('');
     await expect(vitrine.t('carta')).toHaveCount(5);
   });
 
   test('busca sem resultado mostra aviso próprio e "limpar" traz as cartas de volta', async ({ vitrine }) => {
     await vitrine.abrir(5);
-    await vitrine.procurar('zzzz');
+    await vitrine.t('busca').fill('zzzz');
     await expect(vitrine.t('vazio-busca')).toBeVisible();
     await expect(vitrine.t('vazio-loja')).toBeHidden();
     await expect(vitrine.t('carta')).toHaveCount(0);
@@ -180,7 +180,7 @@ test.describe('muitas cartas', () => {
     await expect(t('pagina-atual')).toHaveText('Página 1 de 2');
     await expect(t('resultado-contagem')).toHaveText('45 de 95 cartas');
     await expect(t('filtros-ativos')).toHaveText('Inglês');
-    await vitrine.procurar('carta 45');
+    await vitrine.t('busca').fill('carta 45');
     await expect(t('carta')).toHaveCount(1);
     await expect(t('paginas')).toBeHidden();
     await vitrine.tocar(t('limpar-filtros'));

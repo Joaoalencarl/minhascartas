@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://assets.tcgdex.net; connect-src 'self'; form-action 'none'; base-uri 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Minhas Cartas</title>
 <meta name="description" content="Cartas Pokémon à venda. Escolha as suas, monte o carrinho e combine tudo pelo WhatsApp.">
 <meta name="theme-color" content="#ffb5c0">
@@ -57,6 +57,50 @@
 
 <main id="cartas" class="largura conteudo" tabindex="-1">
   <div class="vitrine">
+    <div class="ferramentas" role="search" aria-label="Buscar, filtrar e ordenar">
+      <div class="busca">
+        <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
+        <label class="so-leitor" for="busca">Buscar por nome, número ou coleção</label>
+        <input id="busca" data-testid="busca" type="search" placeholder="Nome, número ou coleção" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      </div>
+      <label class="ferramenta" title="Filtrar por coleção">
+        <svg class="icone" aria-hidden="true"><use href="#i-colecao"/></svg>
+        <select data-testid="filtro-colecao" aria-label="Filtrar por coleção">
+          <option value="">Todas as coleções</option>
+        </select>
+      </label>
+      <label class="ferramenta" title="Filtrar por estado">
+        <svg class="icone" aria-hidden="true"><use href="#i-estado"/></svg>
+        <select data-testid="filtro-estado" aria-label="Filtrar por estado">
+          <option value="">Todos os estados</option>
+          <option value="NM">NM, quase nova</option>
+          <option value="SP">SP, pouco jogada</option>
+          <option value="MP">MP, jogada</option>
+          <option value="HP">HP, muito jogada</option>
+          <option value="D">D, danificada</option>
+        </select>
+      </label>
+      <label class="ferramenta" title="Filtrar por idioma">
+        <svg class="icone" aria-hidden="true"><use href="#i-idioma"/></svg>
+        <select data-testid="filtro-idioma" aria-label="Filtrar por idioma">
+          <option value="">Todos os idiomas</option>
+          <option value="PT">Português</option>
+          <option value="EN">Inglês</option>
+          <option value="JP">Japonês</option>
+        </select>
+      </label>
+      <label class="ferramenta" title="Ordenar cartas">
+        <svg class="icone" aria-hidden="true"><use href="#i-ordenar"/></svg>
+        <select data-testid="ordenar" aria-label="Ordenar cartas">
+          <option value="maior-preco">Maior preço</option>
+          <option value="menor-preco">Menor preço</option>
+          <option value="recentes">Mais recentes</option>
+          <option value="nome">Nome, A a Z</option>
+          <option value="estado">Melhor estado</option>
+        </select>
+      </label>
+      <button type="button" class="ferramenta" data-testid="limpar-filtros" aria-label="Limpar busca e filtros" title="Limpar busca e filtros" hidden><svg class="icone" aria-hidden="true"><use href="#i-limpar"/></svg></button>
+    </div>
     <div class="resumo">
       <p class="contagem" data-testid="resultado-contagem" role="status"></p>
       <p class="resumo-filtros" data-testid="filtros-ativos"></p>
@@ -148,60 +192,13 @@
   </div>
 </footer>
 
-<div class="base" data-testid="barra-base">
+<div class="barra-carrinho" data-testid="barra-carrinho" hidden>
   <div class="largura">
-    <div class="ferramentas" role="search" aria-label="Buscar, filtrar e ordenar">
-      <button type="button" class="ferramenta busca-abrir" data-testid="busca-abrir" aria-label="Buscar" title="Buscar" aria-expanded="false" aria-controls="busca-campo"><svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg></button>
-      <div class="busca" id="busca-campo">
-        <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
-        <label class="so-leitor" for="busca">Buscar por nome, número ou coleção</label>
-        <input id="busca" data-testid="busca" type="search" placeholder="Nome, número ou coleção" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-      </div>
-      <label class="ferramenta" title="Filtrar por coleção">
-        <svg class="icone" aria-hidden="true"><use href="#i-colecao"/></svg>
-        <select data-testid="filtro-colecao" aria-label="Filtrar por coleção">
-          <option value="">Todas as coleções</option>
-        </select>
-      </label>
-      <label class="ferramenta" title="Filtrar por estado">
-        <svg class="icone" aria-hidden="true"><use href="#i-estado"/></svg>
-        <select data-testid="filtro-estado" aria-label="Filtrar por estado">
-          <option value="">Todos os estados</option>
-          <option value="NM">NM, quase nova</option>
-          <option value="SP">SP, pouco jogada</option>
-          <option value="MP">MP, jogada</option>
-          <option value="HP">HP, muito jogada</option>
-          <option value="D">D, danificada</option>
-        </select>
-      </label>
-      <label class="ferramenta" title="Filtrar por idioma">
-        <svg class="icone" aria-hidden="true"><use href="#i-idioma"/></svg>
-        <select data-testid="filtro-idioma" aria-label="Filtrar por idioma">
-          <option value="">Todos os idiomas</option>
-          <option value="PT">Português</option>
-          <option value="EN">Inglês</option>
-          <option value="JP">Japonês</option>
-        </select>
-      </label>
-      <label class="ferramenta" title="Ordenar cartas">
-        <svg class="icone" aria-hidden="true"><use href="#i-ordenar"/></svg>
-        <select data-testid="ordenar" aria-label="Ordenar cartas">
-          <option value="maior-preco">Maior preço</option>
-          <option value="menor-preco">Menor preço</option>
-          <option value="recentes">Mais recentes</option>
-          <option value="nome">Nome, A a Z</option>
-          <option value="estado">Melhor estado</option>
-        </select>
-      </label>
-      <button type="button" class="ferramenta" data-testid="limpar-filtros" aria-label="Limpar busca e filtros" title="Limpar busca e filtros" hidden><svg class="icone" aria-hidden="true"><use href="#i-limpar"/></svg></button>
+    <div class="barra-resumo">
+      <p class="barra-linha"><span data-testid="carrinho-contador">0 cartas</span><span role="status" data-testid="carrinho-recado-barra"></span></p>
+      <strong data-testid="barra-total">R$ 0,00</strong>
     </div>
-    <div class="barra-carrinho" data-testid="barra-carrinho" hidden>
-      <div class="barra-resumo">
-        <p class="barra-linha"><span data-testid="carrinho-contador">0 cartas</span><span role="status" data-testid="carrinho-recado-barra"></span></p>
-        <strong data-testid="barra-total">R$ 0,00</strong>
-      </div>
-      <button type="button" class="botao" data-testid="abrir-carrinho" aria-haspopup="dialog"><svg class="icone" aria-hidden="true"><use href="#i-carrinho"/></svg>Ver carrinho</button>
-    </div>
+    <button type="button" class="botao" data-testid="abrir-carrinho" aria-haspopup="dialog"><svg class="icone" aria-hidden="true"><use href="#i-carrinho"/></svg>Ver carrinho</button>
   </div>
 </div>
 

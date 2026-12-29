@@ -7,6 +7,18 @@
 .topo-descricao:empty { display: none; }
 
 .conteudo { padding-block: 4px 32px; }
+/* Busca, filtros e ordem, logo acima das cartas */
+.ferramentas { display: flex; flex-wrap: wrap; gap: 6px 4px; padding-top: 14px; }
+.ferramentas .busca { flex: 1 0 100%; }
+/* sem cartas não há o que filtrar */
+.vitrine:has(> .folha > :is([data-testid="vazio-loja"], [data-testid="erro-carga"]):not([hidden])) .ferramentas { display: none; }
+.ferramenta { position: relative; display: grid; place-items: center; width: 48px; height: 44px; flex: none; padding: 0; border: 1px solid var(--campo-borda); border-radius: var(--raio); background: var(--cartao); cursor: pointer; }
+.ferramenta .icone { width: 24px; height: 24px; }
+/* o seletor do próprio aparelho cobre o ícone, invisível */
+.ferramenta select { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); min-height: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.ferramenta option { background: var(--cartao); color: var(--tinta); }
+.ferramenta:focus-within:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: -2px; }
+.ferramenta:has(option:checked:not(:first-child)) { border-color: var(--tinta); background: var(--primaria); }
 .resumo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding-block: 10px; }
 .contagem { font-weight: 500; white-space: nowrap; }
 .resumo-filtros { min-width: 0; color: var(--tinta-suave); font-size: .9375rem; overflow-wrap: anywhere; }
@@ -53,23 +65,9 @@
 .rodape p { max-width: 70ch; }
 .rodape a { color: inherit; }
 
-/* Barra de baixo: busca, filtros, ordem e, até 1023 px, o carrinho quando há algo nele. */
-.base { position: sticky; bottom: 0; z-index: 20; padding-block: 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); background: var(--cartao); box-shadow: 0 -4px 16px rgb(17 24 39 / .1); }
-.base .largura { display: flex; flex-direction: column-reverse; gap: 6px; }
-/* sem cartas não há o que filtrar */
-body:has(:is([data-testid="vazio-loja"], [data-testid="erro-carga"]):not([hidden])) .ferramentas { display: none; }
-body:has(:is([data-testid="vazio-loja"], [data-testid="erro-carga"]):not([hidden])):has(.barra-carrinho[hidden]) .base { display: none; }
-.ferramentas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 0; }
-.ferramentas .busca { order: -1; flex: 1 0 100%; }
-.busca-abrir[aria-expanded="false"] + .busca { display: none; }
-.ferramenta { position: relative; display: grid; place-items: center; width: 48px; height: 44px; flex: none; padding: 0; border: 0; border-radius: var(--raio); background: none; cursor: pointer; }
-.ferramenta .icone { width: 24px; height: 24px; }
-/* o seletor do próprio aparelho cobre o ícone, invisível */
-.ferramenta select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
-.ferramenta option { background: var(--cartao); color: var(--tinta); }
-.ferramenta:focus-within:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: -2px; }
-.ferramenta:has(option:checked:not(:first-child)), .ferramenta[data-ativo="true"], .busca-abrir[aria-expanded="true"] { background: var(--primaria); }
-.barra-carrinho { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* Barra de baixo: total e caminho para o carrinho. Só enquanto há algo nele. */
+.barra-carrinho { position: sticky; bottom: 0; z-index: 20; padding-block: 10px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); background: var(--cartao); box-shadow: 0 -4px 16px rgb(17 24 39 / .1); }
+.barra-carrinho .largura { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .barra-linha { overflow: hidden; color: var(--tinta-suave); font-size: .875rem; text-overflow: ellipsis; white-space: nowrap; }
 .barra-linha span:last-child:not(:empty)::before { content: " · "; }
 .barra-resumo { min-width: 0; }
@@ -149,9 +147,8 @@ body:has(:is([data-testid="vazio-loja"], [data-testid="erro-carga"]):not([hidden
 }
 @media (min-width: 768px) {
   .topo .largura { padding-top: 28px; }
-  .base .largura { flex-direction: row; align-items: end; justify-content: space-between; gap: 16px; }
-  .ferramentas { flex: none; justify-content: start; width: 320px; gap: 6px 4px; }
-  .barra-carrinho { min-width: 0; }
+  .ferramentas { align-items: center; }
+  .ferramentas .busca { flex: 0 1 420px; margin-right: 8px; }
   .grade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .cartao { padding: 12px; }
 
@@ -168,19 +165,12 @@ body:has(:is([data-testid="vazio-loja"], [data-testid="erro-carga"]):not([hidden
 }
 @media (min-width: 1024px) {
   .topo .largura { padding-block: 24px; }
-  .conteudo { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 24px; padding-top: 18px; }
+  .conteudo { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 24px; padding-top: 4px; }
   /* loja vazia ou fora do ar: sem carrinho ao lado, a vitrine usa a largura toda */
   .conteudo:has(> .carrinho:not([open])) > .vitrine { grid-column: 1 / -1; }
   .barra-carrinho { display: none; }
-  /* cabe o campo de busca aberto ao lado dos ícones */
-  .base .largura { align-items: center; }
-  .busca-abrir { display: none; }
-  .ferramentas { flex: 1; flex-wrap: nowrap; min-width: 0; }
-  .ferramentas .busca, .busca-abrir[aria-expanded="false"] + .busca { display: block; order: 0; flex: 0 1 420px; margin-right: 8px; }
-  .ferramentas .busca input { min-height: 44px; }
-  .ferramentas .busca .icone { top: 11px; }
 
-  .carrinho { --margem: 16px; position: sticky; top: 18px; z-index: 5; width: auto; height: auto; max-height: calc(100dvh - 94px); margin: 0; border: 1px solid var(--linha); border-radius: var(--raio-cartao); overflow: hidden; }
+  .carrinho { --margem: 16px; position: sticky; top: 18px; z-index: 5; width: auto; height: auto; max-height: calc(100dvh - 36px); margin: 14px 0 0; border: 1px solid var(--linha); border-radius: var(--raio-cartao); overflow: hidden; }
   .carrinho .janela-topo { min-height: 56px; padding-block: 5px; padding-right: 16px; }
   .carrinho .janela-topo h2 { font-size: 1.25rem; }
   .carrinho [data-testid="carrinho-fechar"] { display: none; }
@@ -192,5 +182,5 @@ body:has(:is([data-testid="vazio-loja"], [data-testid="erro-carga"]):not([hidden
   .compra-passos:not([data-no-carrinho="true"]) button:hover { background: var(--primaria-forte); }
   .compra-passos[data-no-carrinho="true"] button:hover { background: #374151; }
   .ferramenta:hover, .pagina:not(:disabled, [aria-current]):hover { background: var(--cinza); }
-  .ferramenta:is(:has(option:checked:not(:first-child)), [data-ativo="true"], [aria-expanded="true"]):hover { background: var(--primaria-forte); }
+  .ferramenta:has(option:checked:not(:first-child)):hover { background: var(--primaria-forte); }
 }
