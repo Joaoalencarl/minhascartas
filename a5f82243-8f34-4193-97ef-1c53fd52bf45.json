@@ -1,0 +1,28 @@
+{
+  "pedido": "a5f82243-8f34-4193-97ef-1c53fd52bf45",
+  "carta": "sv04.5-037",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 128210,
+  "atualizadoEm": "2026-12-29T11:28:02.045Z",
+  "mercado": {
+    "centavos": 1490,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "EN",
+      "acabamento": "holo",
+      "menorCentavos": 1490,
+      "anuncios": 1
+    },
+    {
+      "condicao": "lightly_played",
+      "idioma": "EN",
+      "acabamento": "reverse_holo",
+      "menorCentavos": 1500,
+      "anuncios": 1
+    }
+  ]
+}
