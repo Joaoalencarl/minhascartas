@@ -5,7 +5,7 @@ import { ARQUIVO_CARTAS, ARQUIVO_LOJA, PREFIXO } from './config.js';
 import { formatarBRL, interpretarPreco } from './dinheiro.js';
 import { ACABAMENTOS, avisoDaImagem, ESTADOS, estadoPorSigla, IDIOMAS, linguaTrocada, LOJA_PADRAO, resumoVersao, validarCartas, validarLoja } from './dominio.js';
 import { avisar, clonar, escrever, escreverEstado, mostrarImagem, mostrarRecado, pegar, prepararDialogo } from './dom.js';
-import { colecoesDe, filtrar, ordenar } from './filtros.js';
+import { colecoesDe, filtrar, numerosDePagina, ordenar, paginar } from './filtros.js';
 import { plural } from './texto.js';
 import { montarMensagem, urlPergunta, urlWhatsapp } from './whatsapp.js';
 
@@ -13,7 +13,7 @@ const TEMPO_LIMITE = 15_000;
 const armazenamento = criarArmazenamento();
 const el = Object.fromEntries(
   [
-    'loja-nome', 'loja-descricao', 'busca', 'filtro-colecao', 'filtro-estado', 'filtro-idioma', 'ordenar', 'limpar-filtros',
+    'loja-nome', 'loja-descricao', 'busca', 'busca-abrir', 'filtros-ativos', 'paginas', 'paginas-numeros', 'pagina-atual', 'pagina-anterior', 'pagina-proxima', 'filtro-colecao', 'filtro-estado', 'filtro-idioma', 'ordenar', 'limpar-filtros',
     'resultado-contagem', 'grade', 'vazio-loja', 'vazio-busca', 'erro-carga', 'tentar-novamente',
     'barra-carrinho', 'barra-total', 'abrir-carrinho', 'carrinho-contador', 'carrinho-recado-barra',
     'detalhe', 'detalhe-fechar', 'detalhe-adicionar', 'detalhe-passos', 'detalhe-menos', 'detalhe-mais', 'detalhe-quantidade',
@@ -32,6 +32,7 @@ let itens = validarCarrinho(armazenamento.ler('carrinho'));
 let avisosDoCarrinho = [];
 let cartaAberta = null;
 let carregada = false;
+let pagina = 1;
 const nosDaGrade = new Map();
 const nosDoCarrinho = new Map();
 /** No computador o carrinho fica sempre aberto ao lado das cartas; nos outros, é uma janela. */
@@ -102,7 +103,11 @@ function noDaCarta(carta) {
   if (!existente) {
     nosDaGrade.set(carta.id, no);
     pegar('carta-abrir', no).addEventListener('click', () => abrirDetalhe(carta.id));
-    pegar('carta-adicionar', no).addEventListener('click', () => (quantidadeNoCarrinho(itens, carta.id) ? abrirDetalhe(carta.id) : adicionarAoCarrinho(carta.id)));
+    pegar('carta-adicionar', no).addEventListener('click', () => mudarNaGrade(carta.id, 1));
+    pegar('carta-menos', no).addEventListener('click', () => mudarNaGrade(carta.id, -1));
+    pegar('carta-passos', no).setAttribute('aria-label', `${carta.nome}: quantidade no carrinho`);
+    pegar('carta-adicionar', no).setAttribute('aria-label', `Adicionar ${carta.nome} ao carrinho`);
+    pegar('carta-menos', no).setAttribute('aria-label', `Tirar ${carta.nome} do carrinho`);
   }
   escrever(no, {
     'carta-nome': carta.nome,
@@ -120,11 +125,13 @@ function noDaCarta(carta) {
 }
 
 function desenharGrade() {
-  const visiveis = ordenar(
+  const achadas = ordenar(
     filtrar(cartas, { busca: el.busca.value, colecao: el['filtro-colecao'].value, estado: el['filtro-estado'].value, idioma: el['filtro-idioma'].value }),
     el.ordenar.value,
   );
   const filtrando = FILTROS.some((id) => el[id].value.trim());
+  const { itens: visiveis, ...paginacao } = paginar(achadas, pagina);
+  pagina = paginacao.pagina;
   const foco = document.activeElement;
   el.grade.replaceChildren(...visiveis.map(noDaCarta));
   if (el.grade.contains(foco)) foco.focus({ preventScroll: true }); // recolocar o nó tira o foco dele
@@ -132,19 +139,86 @@ function desenharGrade() {
   el['vazio-loja'].hidden = cartas.length > 0;
   el['vazio-busca'].hidden = !cartas.length || visiveis.length > 0;
   el['limpar-filtros'].hidden = !filtrando;
-  el['resultado-contagem'].textContent = filtrando ? `${visiveis.length} de ${contarCartas(cartas.length)}` : contarCartas(cartas.length);
+  el['resultado-contagem'].textContent = filtrando ? `${achadas.length} de ${contarCartas(cartas.length)}` : contarCartas(cartas.length);
+  el['filtros-ativos'].textContent = filtrosAtivos().join(' · ');
+  el['busca-abrir'].dataset.ativo = String(Boolean(el.busca.value.trim()));
+  desenharPaginas(paginacao.total);
   marcarNoCarrinho();
 }
 
+/** Os filtros são só ícones: aqui aparece por extenso o que está escolhido. */
+function filtrosAtivos() {
+  const busca = el.busca.value.trim();
+  const escolhidos = [...FILTROS.slice(1), 'ordenar'].filter((id) => el[id].selectedIndex > 0).map((id) => el[id].selectedOptions[0].text);
+  return [busca && `“${busca}”`, ...escolhidos].filter(Boolean);
+}
+
+function desenharPaginas(total) {
+  el.paginas.hidden = total < 2;
+  el['pagina-atual'].textContent = `Página ${pagina} de ${total}`;
+  el['pagina-anterior'].disabled = pagina === 1;
+  el['pagina-proxima'].disabled = pagina === total;
+  el['paginas-numeros'].replaceChildren(...numerosDePagina(pagina, total).map((n) => {
+    if (n === null) return Object.assign(document.createElement('span'), { textContent: '…' });
+    const botao = Object.assign(document.createElement('button'), { type: 'button', className: 'pagina', textContent: n, ariaLabel: `Página ${n}` });
+    if (n === pagina) botao.setAttribute('aria-current', 'page');
+    botao.addEventListener('click', () => irParaPagina(n));
+    return botao;
+  }));
+}
+
+function irParaPagina(n) {
+  pagina = n;
+  desenharGrade();
+  voltarAoInicio();
+  document.getElementById('cartas').focus({ preventScroll: true }); // o botão tocado pode ter sumido
+}
+
+/** Filtro, busca e ordem começam sempre da primeira página. */
+function refazerBusca() {
+  pagina = 1;
+  desenharGrade();
+  voltarAoInicio();
+}
+
+/** A barra de filtros acompanha a rolagem: mostra o começo do resultado se ele ficou para cima. */
+function voltarAoInicio() {
+  const lista = document.getElementById('cartas');
+  if (lista.getBoundingClientRect().top < 0) lista.scrollIntoView();
+}
+
+function abrirBusca(abrir) {
+  el['busca-abrir'].setAttribute('aria-expanded', String(abrir));
+  if (abrir) el.busca.focus();
+}
+
+/** Um item: − +. No limite do estoque, a quantidade ocupa o lugar do +. */
 function marcarNoCarrinho() {
   for (const carta of cartas) {
-    const botao = nosDaGrade.has(carta.id) && pegar('carta-adicionar', nosDaGrade.get(carta.id));
-    if (!botao) continue;
+    const no = nosDaGrade.get(carta.id);
+    if (!no) continue;
     const quantidade = quantidadeNoCarrinho(itens, carta.id);
-    botao.dataset.noCarrinho = String(quantidade > 0);
-    pegar('carta-no-carrinho', botao).textContent = quantidade || '';
-    botao.setAttribute('aria-label', quantidade ? `${carta.nome}: ${quantidade} no carrinho. Mudar quantidade` : `Adicionar ${carta.nome} ao carrinho`);
+    const noLimite = quantidade >= carta.quantidade;
+    const numero = pegar('carta-no-carrinho', no);
+    pegar('carta-passos', no).dataset.noCarrinho = String(quantidade > 0);
+    pegar('carta-menos', no).hidden = !quantidade;
+    pegar('carta-adicionar', no).hidden = noLimite;
+    numero.hidden = !noLimite && quantidade < 2;
+    numero.textContent = quantidade || '';
+    numero.title = noLimite ? 'Todas as unidades disponíveis' : '';
   }
+}
+
+/** Soma ou tira uma unidade; se o botão tocado sumir, o foco passa para o outro. */
+function mudarNaGrade(id, delta) {
+  const carta = cartas.find((c) => c.id === id);
+  if (!carta) return;
+  recadoDaBarra = delta > 0 ? `${carta.nome} no carrinho` : '';
+  mudarCarrinho(delta > 0 ? adicionar(itens, carta) : definirQuantidade(itens, carta, quantidadeNoCarrinho(itens, id) - 1));
+  const no = nosDaGrade.get(id);
+  const [mais, menos] = [pegar('carta-adicionar', no), pegar('carta-menos', no)];
+  if (delta > 0 && mais.hidden) menos.focus({ preventScroll: true });
+  if (delta < 0 && menos.hidden) mais.focus({ preventScroll: true });
 }
 
 // --------------------------------------------------------------- detalhe
@@ -276,13 +350,6 @@ function mudarCarrinho(novos, { desfazer = null } = {}) {
 function limparPedido() {
   armazenamento.apagar('pedido');
   for (const id of CAMPOS_DO_PEDIDO) el[id].value = '';
-}
-
-function adicionarAoCarrinho(id) {
-  const carta = cartas.find((c) => c.id === id);
-  if (!carta) return;
-  recadoDaBarra = `${carta.nome} no carrinho`;
-  mudarCarrinho(adicionar(itens, carta));
 }
 
 function tirarDoCarrinho(carta) {
@@ -428,12 +495,21 @@ function finalizar() {
 
 // --------------------------------------------------------------- eventos
 
-el.busca.addEventListener('input', desenharGrade);
-for (const id of [...FILTROS.slice(1), 'ordenar']) el[id].addEventListener('change', desenharGrade);
+el.busca.addEventListener('input', refazerBusca);
+el.busca.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !el['busca-abrir'].checkVisibility()) return;
+  abrirBusca(false);
+  el['busca-abrir'].focus();
+});
+el['busca-abrir'].addEventListener('click', () => abrirBusca(el['busca-abrir'].getAttribute('aria-expanded') !== 'true'));
+el['pagina-anterior'].addEventListener('click', () => irParaPagina(pagina - 1));
+el['pagina-proxima'].addEventListener('click', () => irParaPagina(pagina + 1));
+for (const id of [...FILTROS.slice(1), 'ordenar']) el[id].addEventListener('change', refazerBusca);
 el['limpar-filtros'].addEventListener('click', () => {
   for (const id of FILTROS) el[id].value = '';
-  desenharGrade();
-  el.busca.focus({ preventScroll: true });
+  abrirBusca(false);
+  refazerBusca();
+  document.getElementById('cartas').focus({ preventScroll: true });
 });
 el['tentar-novamente'].addEventListener('click', carregar);
 el['detalhe-adicionar'].addEventListener('click', () => mudarNoDetalhe(1));

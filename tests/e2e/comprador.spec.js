@@ -23,18 +23,18 @@ test.describe('vitrine', () => {
   test('busca ignora acentos e maiúsculas e limpar restaura tudo', async ({ vitrine }) => {
     await vitrine.abrir(5);
     for (const termo of ['adamo', 'ÁDAMO']) {
-      await vitrine.t('busca').fill(termo);
+      await vitrine.procurar(termo);
       await expect(vitrine.t('carta')).toHaveCount(1);
       expect(await vitrine.nomes()).toEqual(['Ádamo']);
       await expect(vitrine.t('resultado-contagem')).toHaveText(/(^|\D)1(\D|$)/);
     }
-    await vitrine.t('busca').fill('');
+    await vitrine.procurar('');
     await expect(vitrine.t('carta')).toHaveCount(5);
   });
 
   test('busca sem resultado mostra aviso próprio e "limpar" traz as cartas de volta', async ({ vitrine }) => {
     await vitrine.abrir(5);
-    await vitrine.t('busca').fill('zzzz');
+    await vitrine.procurar('zzzz');
     await expect(vitrine.t('vazio-busca')).toBeVisible();
     await expect(vitrine.t('vazio-loja')).toBeHidden();
     await expect(vitrine.t('carta')).toHaveCount(0);
@@ -144,6 +144,71 @@ test.describe('imagem de outra língua', () => {
     await expect(vitrine.t('detalhe').locator('.figura')).toHaveAttribute('data-sem-imagem', EMPRESTADA.nome);
     await expect(vitrine.t('detalhe-imagem-aviso')).toBeHidden();
   });
+});
+
+test.describe('muitas cartas', () => {
+  const MUITAS = Array.from({ length: 95 }, (_, i) => ({
+    ...PIKACHU, id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, nome: `Carta ${i + 1}`, precoCentavos: (i + 1) * 100, idioma: i < 45 ? 'EN' : 'PT',
+  }));
+  test.use({ inicial: { cartas: MUITAS, loja: LOJA } });
+
+  test('mostra 40 por página, do maior para o menor preço', async ({ vitrine }) => {
+    const t = (id) => vitrine.t(id);
+    await vitrine.abrir(40);
+    expect((await vitrine.nomes())[0]).toBe('Carta 95');
+    await expect(t('resultado-contagem')).toHaveText('95 cartas');
+    await expect(t('pagina-atual')).toHaveText('Página 1 de 3');
+    await expect(t('pagina-anterior')).toBeDisabled();
+
+    await vitrine.tocar(t('pagina-proxima'));
+    expect((await vitrine.nomes())[0]).toBe('Carta 55');
+    await expect(t('carta').first()).toBeInViewport();
+    await vitrine.tocar(t('pagina-proxima'));
+    await expect(t('carta')).toHaveCount(15);
+    await expect(t('pagina-proxima')).toBeDisabled();
+  });
+
+  test('filtrar volta à primeira página e o carrinho vale entre páginas', async ({ vitrine }) => {
+    const t = (id) => vitrine.t(id);
+    await vitrine.abrir(40);
+    await vitrine.adicionar('Carta 95');
+    await vitrine.tocar(t('pagina-proxima'));
+    await vitrine.adicionar('Carta 55', 2);
+    await vitrine.esperarContador(3);
+
+    await vitrine.filtrar('filtro-idioma', 'EN', /ingl/i);
+    await expect(t('pagina-atual')).toHaveText('Página 1 de 2');
+    await expect(t('resultado-contagem')).toHaveText('45 de 95 cartas');
+    await expect(t('filtros-ativos')).toHaveText('Inglês');
+    await vitrine.procurar('carta 45');
+    await expect(t('carta')).toHaveCount(1);
+    await expect(t('paginas')).toBeHidden();
+    await vitrine.tocar(t('limpar-filtros'));
+    await expect(vitrine.carta('Carta 95').getByTestId('carta-no-carrinho')).toHaveText('1');
+  });
+});
+
+test('botão da carta: +, depois − +, e no limite − com a quantidade', async ({ vitrine }) => {
+  await vitrine.abrir(5);
+  const peca = (nome, id) => vitrine.carta(nome).getByTestId(id);
+  const estado = async (nome) => Promise.all(['carta-menos', 'carta-no-carrinho', 'carta-adicionar'].map((id) => peca(nome, id).isVisible()));
+  const [N, S] = [false, true];
+
+  expect(await estado('Pikachu')).toEqual([N, N, S]);
+  await vitrine.adicionar('Pikachu');
+  expect(await estado('Pikachu')).toEqual([S, N, S]);
+  await vitrine.tocar(peca('Pikachu', 'carta-adicionar'));
+  expect(await estado('Pikachu')).toEqual([S, S, S]);
+  await vitrine.tocar(peca('Pikachu', 'carta-adicionar'));
+  expect(await estado('Pikachu')).toEqual([S, S, N]); // só há 3
+  await expect(peca('Pikachu', 'carta-no-carrinho')).toHaveText('3');
+  await expect(peca('Pikachu', 'carta-menos')).toBeFocused();
+
+  await vitrine.adicionar('Mewtwo'); // só há 1
+  expect(await estado('Mewtwo')).toEqual([S, S, N]);
+  await vitrine.tocar(peca('Mewtwo', 'carta-menos'));
+  expect(await estado('Mewtwo')).toEqual([N, N, S]);
+  await vitrine.esperarContador(3);
 });
 
 test.describe('loja vazia', () => {

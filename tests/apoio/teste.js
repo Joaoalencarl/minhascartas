@@ -110,15 +110,14 @@ class Vitrine {
   }
 
   async adicionar(nome, vezes = 1) {
-    // O primeiro toque soma; com a carta no carrinho, o botão abre o detalhe.
-    await this.tocar(this.carta(nome).getByTestId('carta-adicionar'));
-    if (vezes < 2) return;
-    await this.tocar(this.carta(nome).getByTestId('carta-adicionar'));
-    await expect(this.t('detalhe')).toBeVisible();
-    for (let i = 1; i < vezes; i += 1) await this.tocar(this.t('detalhe-mais'));
-    await expect(this.t('detalhe-quantidade')).toHaveText(String(vezes));
-    await this.tocar(this.t('detalhe-fechar'));
-    await expect(this.t('detalhe')).toBeHidden();
+    for (let i = 0; i < vezes; i += 1) await this.tocar(this.carta(nome).getByTestId('carta-adicionar'));
+    await expect(this.carta(nome).getByTestId('carta-no-carrinho')).toHaveText(String(vezes));
+  }
+
+  /** No celular e no tablet pequeno o campo abre pelo ícone de lupa. */
+  async procurar(texto) {
+    if (!await this.t('busca').isVisible()) await this.tocar(this.t('busca-abrir'));
+    await this.t('busca').fill(texto);
   }
 
   async contador() {

@@ -13,6 +13,25 @@ const ORDENS = {
   estado: (a, b) => ORDEM_ESTADO.get(a.estado) - ORDEM_ESTADO.get(b.estado) || porNome(a, b),
 };
 
+export const POR_PAGINA = 40;
+
+/** A fatia da página pedida, presa entre a primeira e a última: {itens, pagina, total}. */
+export function paginar(lista, pedida, porPagina = POR_PAGINA) {
+  const total = Math.max(1, Math.ceil(lista.length / porPagina));
+  const pagina = Math.min(total, Math.max(1, pedida));
+  return { itens: lista.slice((pagina - 1) * porPagina, pagina * porPagina), pagina, total };
+}
+
+/** Números para mostrar: as pontas e as vizinhas da atual; null marca o que foi pulado. */
+export function numerosDePagina(pagina, total) {
+  const numeros = [];
+  for (let n = 1; n <= total; n += 1) {
+    if (n === 1 || n === total || Math.abs(n - pagina) <= 1) numeros.push(n);
+    else if (numeros.at(-1) !== null) numeros.push(null);
+  }
+  return numeros;
+}
+
 /** Todas as palavras precisam aparecer no nome, número ou coleção. */
 export function combinaBusca(carta, busca) {
   const palavras = normalizar(busca).split(' ').filter(Boolean);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { interpretarBusca, normalizarNumero } from '../../js/busca.js';
-import { colecoesDe, filtrar, ordenar } from '../../js/filtros.js';
+import { colecoesDe, filtrar, ordenar, numerosDePagina, paginar } from '../../js/filtros.js';
 import { ADAMO, CARTA, PIKACHU } from './apoio.js';
 
 const semVazios = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v !== null));
@@ -53,4 +53,15 @@ test('ordena sem alterar a lista original', () => {
 
 test('coleções únicas em ordem alfabética', () => {
   assert.deepEqual(colecoesDe(TODAS), [{ valor: 'sv03.5', nome: '151' }, { valor: 'swsh10', nome: 'Estrelas Radiantes' }]);
+});
+
+test('páginas de 40, sem sair das pontas', () => {
+  const lista = Array.from({ length: 81 }, (_, i) => i);
+  assert.deepEqual([paginar(lista, 1).itens.length, paginar(lista, 1).total], [40, 3]);
+  assert.deepEqual(paginar(lista, 99), { itens: [80], pagina: 3, total: 3 });
+  assert.deepEqual(paginar([], 5), { itens: [], pagina: 1, total: 1 });
+  assert.equal(paginar(lista.slice(0, 40), 1).total, 1);
+  assert.deepEqual(numerosDePagina(1, 7), [1, 2, null, 7]);
+  assert.deepEqual(numerosDePagina(4, 7), [1, null, 3, 4, 5, null, 7]);
+  assert.deepEqual(numerosDePagina(2, 3), [1, 2, 3]);
 });
