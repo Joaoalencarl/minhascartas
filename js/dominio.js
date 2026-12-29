@@ -25,6 +25,9 @@ export const PERCENTUAIS_PADRAO = { NM: 100, SP: 85, MP: 70, HP: 50, D: 30 };
 export const LOJA_PADRAO = { nome: 'Minhas Cartas', whatsapp: '', descricao: '', percentuais: { ...PERCENTUAIS_PADRAO } };
 export const QUANTIDADE_MAXIMA = 999;
 
+const LINHAS_DO_DECK = 80;
+const COLECAO_DOS_DECKS = { colecao: 'Decks completos', colecaoId: 'decks' }; // entra no filtro de coleção
+
 const SIGLAS = ESTADOS.map((e) => e.sigla);
 const ehObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const texto = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -72,20 +75,53 @@ export function outraVersao({ imagem, carta }) {
 
 /** Aviso curto que vai sobre a imagem. */
 export function avisoDaImagem(carta) {
+  if (ehDeck(carta)) return `Deck com ${cartasDoDeck(carta)} cartas`;
   if (outraVersao(carta)) return 'Imagem de outra versão';
   const lingua = linguaTrocada(carta);
   return lingua && `Imagem em ${lingua}`;
 }
 
-/** Devolve a carta normalizada ou null se algum campo essencial for inválido. */
+export const ehDeck = (carta) => carta?.tipo === 'deck';
+
+/** Quantas cartas há em um deck. */
+export const cartasDoDeck = ({ lista }) => lista.reduce((n, l) => n + l.quantidade, 0);
+
+const vendaValida = ({ precoCentavos, quantidade }) =>
+  Number.isInteger(precoCentavos) && precoCentavos >= 1 && precoCentavos <= PRECO_MAXIMO &&
+  Number.isInteger(quantidade) && quantidade >= 0 && quantidade <= QUANTIDADE_MAXIMA;
+
+/** Um deck é vendido como uma carta: mesmos campos, com a lista no lugar da versão. */
+function validarDeck(bruto) {
+  const id = texto(bruto.id, 100);
+  const nome = texto(bruto.nome, 100);
+  if (!id || !nome || !vendaValida(bruto) || !Array.isArray(bruto.lista)) return null;
+  const lista = bruto.lista
+    .filter((l) => ehObjeto(l) && Number.isInteger(l.quantidade) && l.quantidade >= 1 && l.quantidade <= 99 && texto(l.nome))
+    .slice(0, LINHAS_DO_DECK)
+    .map((l) => ({ quantidade: l.quantidade, nome: texto(l.nome, 100), codigo: texto(l.codigo, 20), imagem: imagemSegura(l.imagem) }));
+  if (!lista.length) return null;
+  return {
+    id, tipo: 'deck', carta: '', nome, numero: '', ...COLECAO_DOS_DECKS, raridade: '',
+    imagem: imagemSegura(bruto.imagem),
+    idioma: '', acabamento: '', estado: '',
+    lista,
+    precoCentavos: bruto.precoCentavos,
+    quantidade: bruto.quantidade,
+    observacao: texto(bruto.observacao, 1000),
+    criadoEm: texto(bruto.criadoEm, 40),
+    atualizadoEm: texto(bruto.atualizadoEm, 40),
+  };
+}
+
+/** Devolve a carta (ou o deck) com os campos normalizados ou null se algum campo essencial for inválido. */
 export function validarCarta(bruta) {
   if (!ehObjeto(bruta)) return null;
+  if (ehDeck(bruta)) return validarDeck(bruta);
   const id = texto(bruta.id, 100);
   const nome = texto(bruta.nome);
   if (!id || !nome) return null;
   if (!possui(IDIOMAS, bruta.idioma) || !possui(ACABAMENTOS, bruta.acabamento) || !SIGLAS.includes(bruta.estado)) return null;
-  if (!Number.isInteger(bruta.precoCentavos) || bruta.precoCentavos < 1 || bruta.precoCentavos > PRECO_MAXIMO) return null;
-  if (!Number.isInteger(bruta.quantidade) || bruta.quantidade < 0 || bruta.quantidade > QUANTIDADE_MAXIMA) return null;
+  if (!vendaValida(bruta)) return null;
   return {
     id,
     carta: texto(bruta.carta, 60),
@@ -124,7 +160,9 @@ export function validarLoja(json) {
   };
 }
 
-/** "PT · NM · Holo" */
-export function resumoVersao({ idioma, estado, acabamento }) {
+/** "PT · NM · Holo" ou "Deck com 60 cartas" */
+export function resumoVersao(carta) {
+  if (ehDeck(carta)) return avisoDaImagem(carta);
+  const { idioma, estado, acabamento } = carta;
   return [idioma, estado, ACABAMENTOS[acabamento]].filter(Boolean).join(' · ');
 }

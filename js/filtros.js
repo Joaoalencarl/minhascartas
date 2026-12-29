@@ -2,6 +2,7 @@ import { ESTADOS } from './dominio.js';
 import { normalizar } from './texto.js';
 
 const ORDEM_ESTADO = new Map(ESTADOS.map((e, i) => [e.sigla, i]));
+const posicaoDoEstado = ({ estado }) => ORDEM_ESTADO.get(estado) ?? ESTADOS.length; // deck não tem estado: vai para o fim
 const colacao = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
 const porNome = (a, b) => colacao.compare(a.nome, b.nome) || colacao.compare(a.numero, b.numero);
 
@@ -10,7 +11,7 @@ const ORDENS = {
   'menor-preco': (a, b) => a.precoCentavos - b.precoCentavos || porNome(a, b),
   'maior-preco': (a, b) => b.precoCentavos - a.precoCentavos || porNome(a, b),
   nome: porNome,
-  estado: (a, b) => ORDEM_ESTADO.get(a.estado) - ORDEM_ESTADO.get(b.estado) || porNome(a, b),
+  estado: (a, b) => posicaoDoEstado(a) - posicaoDoEstado(b) || porNome(a, b),
 };
 
 export const POR_PAGINA = 40;

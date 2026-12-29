@@ -1,5 +1,6 @@
 // Painel do vendedor: acesso ao aparelho, abas e gravação no GitHub.
 import { iniciarCadastro } from './admin-cadastro.js';
+import { iniciarDeck } from './admin-deck.js';
 import { iniciarEstoque } from './admin-estoque.js';
 import { iniciarLoja } from './admin-loja.js';
 import { criarArmazenamento } from './armazenamento.js';
@@ -54,7 +55,8 @@ function emFila(tarefa) {
   return vez;
 }
 
-const cadastro = iniciarCadastro(painel);
+const deck = iniciarDeck(painel);
+const cadastro = iniciarCadastro(painel, { deck });
 const estoque = iniciarEstoque(painel, { editar: cadastro.editar });
 const dadosDaLoja = iniciarLoja(painel);
 
@@ -94,6 +96,7 @@ async function abrirPainel(token) {
 function sair() {
   pegar('aviso').hidden = true; // o Desfazer dele não funciona sem acesso
   cadastro.fechar();
+  deck.fechar();
   cadastro.limparBusca();
   painel.github = null;
   painel.cartas = [];

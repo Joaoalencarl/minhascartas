@@ -103,6 +103,11 @@
         <p class="erro-campo" id="falta-erro" data-testid="falta-erro" role="alert" hidden></p>
       </form>
 
+      <div class="grupos modo" role="group" aria-label="O que você vai cadastrar">
+        <button type="button" data-testid="cad-modo-carta" aria-pressed="true">Carta avulsa</button>
+        <button type="button" data-testid="cad-modo-deck" aria-pressed="false">Deck completo</button>
+      </div>
+
       <div class="procura">
         <h2>Qual carta você vai vender?</h2>
         <form id="form-busca" class="linha-botao" role="search" novalidate>
@@ -197,6 +202,50 @@
           <div class="cad-botoes">
             <button type="button" class="botao botao-claro" data-testid="cad-cancelar">Cancelar</button>
             <button type="submit" class="botao" data-testid="cad-salvar">Salvar carta</button>
+          </div>
+        </div>
+      </form>
+
+      <form class="deck" data-testid="deck-form" aria-label="Cadastrar deck completo" novalidate hidden>
+        <div class="campo">
+          <label for="deck-nome">Nome do deck</label>
+          <input id="deck-nome" data-testid="deck-nome" type="text" autocomplete="off" maxlength="100" placeholder="Ex.: Charizard ex">
+        </div>
+        <div class="campo">
+          <label for="deck-lista">Decklist</label>
+          <textarea id="deck-lista" data-testid="deck-lista" rows="9" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 Charmander MEW 4&#10;3 Charizard ex OBF 125&#10;4 Rare Candy" aria-describedby="deck-ajuda"></textarea>
+          <p class="ajuda" id="deck-ajuda">Cole a lista do Pokémon TCG Live ou do Limitless. A imagem é montada sozinha.</p>
+        </div>
+        <p class="recado" data-testid="deck-status" data-tom="info" role="status" hidden></p>
+        <section class="deck-previa" data-testid="deck-previa" aria-labelledby="deck-previa-titulo" hidden>
+          <h3 id="deck-previa-titulo">Imagem do deck, <span data-testid="deck-total"></span></h3>
+          <p class="ajuda">Toque em uma carta para usá-la como capa na loja.</p>
+          <ul class="deck-cartas" data-testid="deck-imagem"></ul>
+        </section>
+        <div class="campo">
+          <label for="deck-descricao">Descrição para o comprador</label>
+          <textarea id="deck-descricao" data-testid="deck-descricao" rows="3" maxlength="1000" placeholder="Opcional. Ex.: pronto para jogar, cartas NM em português"></textarea>
+        </div>
+        <button type="button" class="botao-texto cad-excluir" data-testid="deck-excluir" hidden>Excluir este deck</button>
+        <div class="cad-pe">
+          <div class="cad-venda">
+            <div class="campo campo-preco">
+              <label for="deck-preco">Preço do deck</label>
+              <span class="dinheiro"><span aria-hidden="true">R$</span><input id="deck-preco" data-testid="deck-preco" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></span>
+            </div>
+            <div class="campo">
+              <label for="deck-quantidade">Quantidade</label>
+              <div class="passos">
+                <button type="button" data-testid="deck-menos" aria-label="Diminuir quantidade"><svg class="icone" aria-hidden="true"><use href="#i-menos"/></svg></button>
+                <input id="deck-quantidade" data-testid="deck-quantidade" type="number" inputmode="numeric" min="0" max="999" step="1" value="1" autocomplete="off">
+                <button type="button" data-testid="deck-mais" aria-label="Aumentar quantidade"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <p class="recado" data-testid="deck-erro" data-tom="erro" role="alert" hidden></p>
+          <div class="cad-botoes">
+            <button type="button" class="botao botao-claro" data-testid="deck-cancelar">Cancelar</button>
+            <button type="submit" class="botao" data-testid="deck-salvar">Salvar deck</button>
           </div>
         </div>
       </form>

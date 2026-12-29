@@ -33,6 +33,15 @@ code { padding: 2px 6px; border-radius: 4px; background: var(--cinza); font-size
 
 /* Busca no catálogo. Some enquanto o formulário está aberto; Cancelar traz de volta. */
 #painel-cadastrar:has(.cadastro:not([hidden])) :is(.procura, .falta) { display: none; }
+#painel-cadastrar:has(.deck:not([hidden])) .procura, #painel-cadastrar:has(.cadastro:not([hidden])) .modo { display: none; }
+.modo { max-width: 420px; margin-bottom: 20px; }
+.deck { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 760px; }
+.deck .ajuda { margin: 0; }
+.deck-previa { display: grid; gap: 8px; }
+.deck .cad-excluir { justify-self: start; }
+/* a capa escolhida */
+.deck-cartas [aria-pressed="true"] .figura { box-shadow: 0 0 0 3px var(--primaria); }
+.deck-cartas [aria-pressed="true"] .deck-vezes { background: var(--primaria); }
 .procura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .procura h2 { font-size: 1.5rem; }
 .resultados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
@@ -89,7 +98,7 @@ code { padding: 2px 6px; border-radius: 4px; background: var(--cinza); font-size
 .campo-linha .ajuda { display: block; }
 
 .cad-pe { position: sticky; bottom: 0; z-index: 5; display: grid; gap: 10px; margin-inline: calc(-1 * var(--margem)); padding: 12px var(--margem) calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); background: var(--cartao); }
-.painel-corpo:has(.cadastro:not([hidden])) { padding-bottom: 0; }
+.painel-corpo:has(:is(.cadastro, .deck):not([hidden])) { padding-bottom: 0; }
 .cad-venda { display: grid; grid-template-columns: minmax(0, 1fr) 142px; gap: 12px; }
 .campo-preco input { border-color: var(--tinta); font-size: 1.25rem; font-weight: 600; }
 .cad-venda .passos input { width: 100%; min-width: 0; min-height: 46px; padding: 0; border: 0; border-radius: 4px; background: none; font-weight: 600; }
@@ -140,7 +149,7 @@ code { padding: 2px 6px; border-radius: 4px; background: var(--cinza); font-size
 .confirmar .cad-botoes { grid-template-columns: 1fr 1fr; }
 
 /* Avisos embaixo, perto do polegar; em cima só quando o rodapé do cadastro está lá */
-.pagina-admin:not(:has(.cadastro:not([hidden]))) .aviso { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); }
+.pagina-admin:not(:has(:is(.cadastro, .deck):not([hidden]))) .aviso { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); }
 
 @media (min-width: 600px) {
   .resultados { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }

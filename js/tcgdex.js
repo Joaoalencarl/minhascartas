@@ -1,6 +1,7 @@
 // Catálogo TCGdex: busca em pt e en, une por id e prefere pt.
 import { interpretarBusca, normalizarNumero } from './busca.js';
 import { API_TCGDEX, ORIGEM_IMAGENS } from './config.js';
+import { energiaBasica } from './deck.js';
 import { imagemSegura, LINGUA_DA_IMAGEM } from './dominio.js';
 import { normalizar } from './texto.js';
 
@@ -14,6 +15,9 @@ const ID_CARTA = /^[^\s/\\]{1,60}$/;
 const COLECOES_PROMO = new Set(['svp', 'swshp', 'smp', 'xyp', 'bwp', 'hgssp', 'dpp', 'np', 'basep', 'wp', 'mep']);
 // Pokémon TCG Pocket é só digital: A1, A1a, B2, P-A...
 const ehPocket = (colecaoId) => /^([A-Z]\d+[a-z]?|P-[A-Z])$/.test(colecaoId);
+
+// Códigos que as decklists usam para as promos e o catálogo não conhece.
+const CODIGOS_PROMO = { 'PR-SV': 'svp', 'PR-SW': 'swshp', 'PR-SM': 'smp', 'PR-XY': 'xyp', 'PR-BLW': 'bwp', 'PR-HS': 'hgssp' };
 
 const NOMES_VARIANTE = { normal: 'normal', holo: 'holo', reverse: 'reverse_holo' };
 
@@ -220,7 +224,57 @@ export function criarTcgdex({ fetch: buscarHttp = (...a) => globalThis.fetch(...
     return { cartas, mensagem: cartas.length ? '' : `Não achei a carta de código ${id}.` };
   }
 
+  /** Carta de uma linha da decklist pelo código impresso ("OBF 125"): {id, pt, en} ou null. */
+  async function porCodigo({ codigo, nome }, uma, signal) {
+    const [sigla, numero] = codigo.split(' ');
+    const letras = /^(TG|GG)/.exec(numero)?.[0]; // as galerias são coleções à parte: "BRS:TG"
+    const oficial = letras ? `${sigla.split('-')[0]}:${letras}` : sigla;
+    const ids = CODIGOS_PROMO[sigla] ? [CODIGOS_PROMO[sigla]] : ((await uma(`/en/sets?abbreviation.official=eq:${encodeURIComponent(oficial)}`)) ?? []).map((c) => c.id);
+    const mesmo = (c) => normalizarNumero(c.localId) === normalizarNumero(numero) || normalizarNumero(c.localId).replace(/^SWSH|^SM|^XY|^BW/, '').replace(/^0+/, '') === normalizarNumero(numero);
+    const achadas = await Promise.all(ids.map(async (id) => {
+      const [pt, en] = (await Promise.all(LINGUAS.map((l) => uma(`/${l}/sets/${encodeURIComponent(id)}`)))).map((c) => c?.cards?.find(mesmo));
+      return (pt ?? en) && { id: (pt ?? en).id, pt, en };
+    }));
+    signal?.throwIfAborted();
+    const possiveis = achadas.filter(Boolean);
+    return possiveis.find((a) => [a.pt, a.en].some((c) => c && normalizar(c.name) === normalizar(nome))) ?? possiveis[0] ?? null;
+  }
+
+  /** A versão mais nova com esse nome, para linhas sem código. */
+  async function porNomeExato({ nome }, signal) {
+    const [mapa, [pt, en]] = await Promise.all([colecoes(signal), lerLinguas((l) => `/${l}/cards?name=${encodeURIComponent(nome)}`, signal)]);
+    const posicao = new Map([...mapa.keys()].map((id, i) => [id, i]));
+    const candidatas = [...(pt ?? []), ...(en ?? [])].filter((c) => normalizar(c.name) === normalizar(nome) && posicao.has(idDaColecao(c)));
+    candidatas.sort((a, b) => Boolean(b.image) - Boolean(a.image) || posicao.get(idDaColecao(b)) - posicao.get(idDaColecao(a)));
+    return candidatas[0] ? { id: candidatas[0].id } : null;
+  }
+
   return {
+    /** Completa cada linha da decklist com o nome em português e a imagem. A que não for achada fica com imagem ''. */
+    async montarDeck(linhas, signal) {
+      const pedidos = new Map(); // várias cartas da mesma coleção: um pedido só
+      const uma = (caminho) => pedidos.get(caminho) ?? pedidos.set(caminho, ler(caminho, signal)).get(caminho);
+      let falha = null;
+      const lista = await Promise.all(linhas.map(async (linha) => {
+        const energia = energiaBasica(linha.nome);
+        if (energia) return { ...linha, ...energia };
+        try {
+          const achada = (linha.codigo && (await porCodigo(linha, uma, signal))) || (await porNomeExato(linha, signal));
+          if (!achada) return { ...linha, imagem: '' };
+          const imagem = imagemSegura(achada.pt?.image);
+          if (imagem) return { ...linha, nome: achada.pt.name, imagem };
+          const detalhe = await this.detalhar(achada.id, signal);
+          return { ...linha, nome: detalhe.nome, imagem: await detalhe.acharImagem('PT', signal) };
+        } catch (erro) {
+          falha = erro;
+          return { ...linha, imagem: '' };
+        }
+      }));
+      signal?.throwIfAborted();
+      if (falha && !lista.some((l) => l.imagem)) throw falha;
+      return lista;
+    },
+
     /** {cartas, mensagem}. Lança ErroCatalogo, ou o motivo do cancelamento. */
     async buscar(texto, signal) {
       const pedido = interpretarBusca(texto);

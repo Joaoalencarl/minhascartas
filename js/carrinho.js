@@ -1,6 +1,7 @@
 // Carrinho: lista de {id, quantidade, precoCentavos, nome}. Funções puras; o estoque manda.
 // Preço e nome guardados servem só para perceber mudanças desde a última visita.
 import { formatarBRL } from './dinheiro.js';
+import { ehDeck } from './dominio.js';
 import { plural } from './texto.js';
 
 const MAXIMO_ITENS = 500;
@@ -86,3 +87,11 @@ export function totais(linhasDoCarrinho) {
 }
 
 export const contarCartas = (n) => plural(n, 'carta', 'cartas');
+
+/** "3 cartas", "1 deck" ou "3 cartas e 1 deck". */
+export function contarItens(linhasDoCarrinho) {
+  const decks = totais(linhasDoCarrinho.filter((l) => ehDeck(l.carta))).quantidade;
+  const avulsas = totais(linhasDoCarrinho).quantidade - decks;
+  if (!decks) return contarCartas(avulsas);
+  return [avulsas && contarCartas(avulsas), plural(decks, 'deck', 'decks')].filter(Boolean).join(' e ');
+}

@@ -31,12 +31,14 @@ Letra: Roboto variável em `assets/fontes/` (licença junto), servida pelo próp
 - Carrinho: folha no celular, lateral no tablet e coluna fixa a partir de 1024 px. É o mesmo `<dialog>`: modal nas telas menores, só com `open` no computador. Estilo de janela vai em `:modal`.
 - Remover não pergunta: remove e oferece Desfazer.
 - O detalhe troca o endereço para `#carta=<id>`, que é o link compartilhado.
+- Deck aparece como um cartão comum, com a carta de capa e a faixa "Deck completo". No detalhe, a lista vira a imagem: grade escura (`.deck-cartas`), uma carta por linha da lista e a quantidade embaixo. Tocar amplia.
 - Proposta e recado ficam guardados com o carrinho e entram na mensagem depois do total.
 
 ## Decisões do painel
 
 - Abas no topo até 1023 px; menu lateral acima.
 - Cadastro: preço, quantidade e Salvar presos embaixo. Em tela baixa (teclado aberto) deixam de ser fixos.
+- Cadastrar alterna entre "Carta avulsa" e "Deck completo". No deck, a imagem se monta ao colar a lista; tocar em uma carta escolhe a capa. Sem referência de preço.
 - Excluir fica dentro da edição e pede confirmação. "Vendi 1" e "Repor 1" gravam na hora e oferecem Desfazer.
 - Estoque: a mesma lista vira tabela no computador, com preço e quantidade gravados ao sair do campo. Esc desiste.
 - Avisos embaixo, menos com o formulário aberto, quando vão para cima.

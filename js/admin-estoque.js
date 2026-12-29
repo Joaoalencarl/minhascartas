@@ -1,6 +1,6 @@
 // Aba "Estoque": lista, busca, vender, repor e mudar preço ou quantidade na própria linha.
 import { formatarBRL, interpretarPreco, numeroBR } from './dinheiro.js';
-import { ACABAMENTOS, QUANTIDADE_MAXIMA } from './dominio.js';
+import { ACABAMENTOS, cartasDoDeck, ehDeck, QUANTIDADE_MAXIMA } from './dominio.js';
 import { avisar, clonar, escrever, escreverEstado, mostrarImagem, pegar } from './dom.js';
 import { editarCarta, resumir, somarUnidades } from './estoque.js';
 import { combinaBusca, ordenar } from './filtros.js';
@@ -118,7 +118,7 @@ export function iniciarEstoque(painel, { editar }) {
   function noDoItem(carta) {
     const no = clonar('tpl-estoque');
     const vendida = carta.quantidade === 0;
-    const versao = `${carta.idioma} · ${ACABAMENTOS[carta.acabamento]}`;
+    const versao = ehDeck(carta) ? `${cartasDoDeck(carta)} cartas` : `${carta.idioma} · ${ACABAMENTOS[carta.acabamento]}`;
     no.dataset.id = carta.id;
     no.dataset.vendida = String(vendida);
     escrever(no, {
@@ -195,7 +195,7 @@ export function iniciarEstoque(painel, { editar }) {
     const r = resumir(cartas);
     const valor = formatarBRL(r.centavos);
     escrever(document, {
-      'est-unidades': `${plural(r.unidades, 'carta', 'cartas')} à venda`,
+      'est-unidades': `${cartas.some(ehDeck) ? plural(r.unidades, 'item', 'itens') : plural(r.unidades, 'carta', 'cartas')} à venda`,
       'est-valor': valor,
       'ind-unidades': r.unidades,
       'ind-valor': valor,

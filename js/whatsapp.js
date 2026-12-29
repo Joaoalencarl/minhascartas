@@ -1,6 +1,6 @@
-import { contarCartas, totais } from './carrinho.js';
+import { contarItens, totais } from './carrinho.js';
 import { formatarBRL } from './dinheiro.js';
-import { resumoVersao } from './dominio.js';
+import { ehDeck, resumoVersao } from './dominio.js';
 
 const LIMITE_URL = 6000; // acima disso alguns aparelhos cortam o texto
 
@@ -25,22 +25,23 @@ export function formatarWhatsapp(digitos) {
 function descrever({ carta, quantidade }, compacta) {
   const numero = carta.numero ? ` (${carta.numero})` : '';
   const preco = `${formatarBRL(carta.precoCentavos)}${quantidade > 1 ? ' cada' : ''}`;
+  if (ehDeck(carta)) return `${quantidade}x ${carta.nome}${compacta ? ' · ' : '\n   '}${resumoVersao(carta)} · ${preco}`;
   if (compacta) return `${quantidade}x ${carta.nome}${numero} ${carta.idioma} ${carta.estado} ${preco}`;
   const colecao = carta.colecao ? ` · ${carta.colecao}` : '';
   return `${quantidade}x ${carta.nome}${numero}${colecao}\n   ${resumoVersao(carta)} · ${preco}`;
 }
 
 export function montarMensagem(nomeLoja, linhas, { compacta = false, maximo = Infinity, propostaCentavos = null, recado = '' } = {}) {
-  const { quantidade, centavos } = totais(linhas);
+  const { centavos } = totais(linhas);
   const itens = linhas.slice(0, maximo).map((l) => descrever(l, compacta));
-  const restantes = totais(linhas.slice(maximo)).quantidade;
-  if (restantes) itens.push(`… e mais ${contarCartas(restantes)} que envio na conversa`);
+  const restantes = linhas.slice(maximo);
+  if (restantes.length) itens.push(`… e mais ${contarItens(restantes)} que envio na conversa`);
   return [
-    `Olá! Vi sua loja ${nomeLoja} e tenho interesse nestas cartas:`,
+    `Olá! Vi sua loja ${nomeLoja} e tenho interesse ${linhas.some((l) => ehDeck(l.carta)) ? 'nestes itens' : 'nestas cartas'}:`,
     '',
     ...itens,
     '',
-    `Total: ${formatarBRL(centavos)} (${contarCartas(quantidade)})`,
+    `Total: ${formatarBRL(centavos)} (${contarItens(linhas)})`,
     ...(propostaCentavos ? [`Minha proposta: ${formatarBRL(propostaCentavos)}`] : []),
     ...(recado ? [`Recado: ${recado}`] : []),
     'Podemos negociar?',
@@ -55,7 +56,7 @@ function conversa(loja, texto) {
 /** Link para tirar uma dúvida sobre uma carta, ou null sem WhatsApp válido. */
 export function urlPergunta(loja, carta, endereco) {
   return conversa(loja, [
-    `Olá! Vi sua loja ${loja.nome} e tenho uma pergunta sobre esta carta:`,
+    `Olá! Vi sua loja ${loja.nome} e tenho uma pergunta sobre ${ehDeck(carta) ? 'este deck' : 'esta carta'}:`,
     '',
     descrever({ carta, quantidade: 1 }),
     '',

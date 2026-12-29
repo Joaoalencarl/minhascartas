@@ -1,7 +1,7 @@
 // Aba "Cadastrar": busca no catálogo, formulário da carta e tabela de referência de preço.
 import { converterParaCentavos, euroEmReais } from './cambio.js';
 import { formatarBRL, interpretarPreco, numeroBR } from './dinheiro.js';
-import { ACABAMENTOS, ESTADOS, linguaTrocada, QUANTIDADE_MAXIMA, resumoVersao } from './dominio.js';
+import { ACABAMENTOS, ehDeck, ESTADOS, linguaTrocada, QUANTIDADE_MAXIMA, resumoVersao } from './dominio.js';
 import { avisar, clonar, comEspera, escrever, escreverEstado, mostrarImagem, mostrarRecado, pegar } from './dom.js';
 import { editarCarta, excluirCarta, incluirCarta } from './estoque.js';
 import { ordenar } from './filtros.js';
@@ -13,7 +13,7 @@ const TEMPO_DO_DETALHE = 8000;
 const QUANTAS_ULTIMAS = 3;
 const URL_LIGA = 'https://www.ligapokemon.com.br/?view=cards/search&card=';
 
-export function iniciarCadastro(painel) {
+export function iniciarCadastro(painel, { deck }) {
   const tcgdex = criarTcgdex();
   const form = pegar('cad-form');
   const status = pegar('cad-status');
@@ -93,7 +93,7 @@ export function iniciarCadastro(painel) {
       const no = clonar('tpl-ultima');
       escrever(no, {
         'ultima-nome': carta.nome,
-        'ultima-versao': [carta.numero, carta.idioma, ACABAMENTOS[carta.acabamento]].filter(Boolean).join(' · '),
+        'ultima-versao': ehDeck(carta) ? resumoVersao(carta) : [carta.numero, carta.idioma, ACABAMENTOS[carta.acabamento]].filter(Boolean).join(' · '),
         'ultima-preco': formatarBRL(carta.precoCentavos),
       });
       escreverEstado(pegar('ultima-estado', no), carta.estado);
@@ -106,6 +106,7 @@ export function iniciarCadastro(painel) {
 
   /** Abre um cadastro novo já preenchido com os dados de outra carta. */
   function copiar(carta) {
+    if (ehDeck(carta)) return void deck.editar(carta, { nova: true });
     abrir({
       dados: { ...carta, id: crypto.randomUUID(), criadoEm: '' },
       valores: { ...carta, preco: numeroBR(carta.precoCentavos), quantidade: 1, observacao: '' },
@@ -117,6 +118,9 @@ export function iniciarCadastro(painel) {
   // -------------------------------------------------------- formulário
 
   function editar(carta) {
+    fechar();
+    if (ehDeck(carta)) return void deck.editar(carta);
+    deck.fechar();
     painel.abrirAba('cadastrar');
     abrir({ dados: carta, valores: { ...carta, preco: numeroBR(carta.precoCentavos) }, detalhe: null, nova: false });
   }

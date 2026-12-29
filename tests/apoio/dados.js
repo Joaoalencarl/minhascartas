@@ -122,7 +122,7 @@ export const A_VENDA = CARTAS.filter((c) => c.quantidade > 0);
 // ---------------------------------------------------------------- TCGdex
 
 const conjuntos = {
-  'sv03.5': { serie: 'sv', oficial: 165, total: 207, pt: '151', en: '151' },
+  'sv03.5': { serie: 'sv', oficial: 165, total: 207, sigla: 'MEW', pt: '151', en: '151' },
   swsh10: { serie: 'swsh', oficial: 189, total: 216, pt: 'Estrelas Radiantes', en: 'Astral Radiance' },
   base1: { serie: 'base', oficial: 102, total: 102, pt: 'Coleção Básica', en: 'Base Set' },
 };
@@ -169,7 +169,7 @@ export function criarCatalogo() {
   for (const lingua of ['pt', 'en']) {
     cartas[lingua] = linhas.map((l) => carta(lingua, l)).filter(Boolean);
     colecoes[lingua] = Object.entries(conjuntos).map(([id, c]) => ({
-      id, name: c[lingua], serie: { id: c.serie, name: c.serie }, cardCount: { official: c.oficial, total: c.total },
+      id, name: c[lingua], serie: { id: c.serie, name: c.serie }, cardCount: { official: c.oficial, total: c.total }, abbreviation: { official: c.sigla },
     }));
   }
   return { cartas, colecoes };

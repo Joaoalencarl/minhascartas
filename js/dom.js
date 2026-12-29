@@ -39,6 +39,31 @@ export function mostrarImagem(img, base, nome, { tamanho = 'low', alt = '', avis
   return undefined;
 }
 
+/**
+ * A imagem do deck: uma carta por linha da lista, com a quantidade embaixo.
+ * `escolhida` marca a capa; sem ela os botões só ampliam.
+ */
+export function desenharDeck(grade, lista, { aoTocar, escolhida }) {
+  grade.replaceChildren(...lista.map((linha) => {
+    const [item, botao, figura, vezes] = ['li', 'button', 'span', 'span'].map((tag) => document.createElement(tag));
+    const img = Object.assign(new Image(245, 337), { loading: 'lazy', decoding: 'async' });
+    botao.type = 'button';
+    botao.dataset.testid = 'deck-carta';
+    botao.title = linha.nome;
+    botao.setAttribute('aria-label', `${linha.quantidade} ${linha.nome}`);
+    if (escolhida !== undefined) botao.setAttribute('aria-pressed', String(Boolean(linha.imagem) && linha.imagem === escolhida));
+    botao.addEventListener('click', () => aoTocar(linha));
+    figura.className = 'figura';
+    vezes.className = 'deck-vezes';
+    vezes.textContent = linha.quantidade;
+    figura.append(img);
+    botao.append(figura, vezes);
+    item.append(botao);
+    mostrarImagem(img, linha.imagem, linha.nome);
+    return item;
+  }));
+}
+
 export function mostrarRecado(elemento, texto, tom) {
   elemento.textContent = texto;
   if (tom) elemento.dataset.tom = tom;

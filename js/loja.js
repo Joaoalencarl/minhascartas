@@ -1,10 +1,10 @@
 // Vitrine e carrinho do comprador.
 import { criarArmazenamento } from './armazenamento.js';
-import { adicionar, contarCartas, definirQuantidade, linhas, quantidadeNoCarrinho, reconciliar, remover, totais, validarCarrinho } from './carrinho.js';
+import { adicionar, contarCartas, contarItens, definirQuantidade, linhas, quantidadeNoCarrinho, reconciliar, remover, totais, validarCarrinho } from './carrinho.js';
 import { ARQUIVO_CARTAS, ARQUIVO_LOJA, PREFIXO } from './config.js';
 import { formatarBRL, interpretarPreco } from './dinheiro.js';
-import { ACABAMENTOS, avisoDaImagem, ESTADOS, estadoPorSigla, IDIOMAS, linguaTrocada, LOJA_PADRAO, outraVersao, resumoVersao, validarCartas, validarLoja } from './dominio.js';
-import { avisar, clonar, escrever, escreverEstado, mostrarImagem, mostrarRecado, pegar, prepararDialogo } from './dom.js';
+import { ACABAMENTOS, avisoDaImagem, cartasDoDeck, ehDeck, ESTADOS, estadoPorSigla, IDIOMAS, linguaTrocada, LOJA_PADRAO, outraVersao, resumoVersao, validarCartas, validarLoja } from './dominio.js';
+import { avisar, clonar, desenharDeck, escrever, escreverEstado, mostrarImagem, mostrarRecado, pegar, prepararDialogo } from './dom.js';
 import { colecoesDe, filtrar, numerosDePagina, ordenar, paginar } from './filtros.js';
 import { plural } from './texto.js';
 import { montarMensagem, urlPergunta, urlWhatsapp } from './whatsapp.js';
@@ -17,7 +17,7 @@ const el = Object.fromEntries(
     'resultado-contagem', 'grade', 'vazio-loja', 'vazio-busca', 'erro-carga', 'tentar-novamente',
     'barra-carrinho', 'barra-total', 'abrir-carrinho', 'carrinho-contador', 'carrinho-recado-barra',
     'detalhe', 'detalhe-fechar', 'detalhe-adicionar', 'detalhe-passos', 'detalhe-menos', 'detalhe-mais', 'detalhe-quantidade',
-    'detalhe-ampliar', 'detalhe-escala', 'detalhe-perguntar', 'detalhe-compartilhar', 'detalhe-compartilhar-texto', 'ampliada', 'ampliada-fechar', 'ampliada-imagem',
+    'detalhe-deck', 'detalhe-deck-cartas', 'detalhe-ampliar', 'detalhe-escala', 'detalhe-perguntar', 'detalhe-compartilhar', 'detalhe-compartilhar-texto', 'ampliada', 'ampliada-fechar', 'ampliada-imagem',
     'carrinho', 'carrinho-lista', 'carrinho-vazio', 'carrinho-aviso', 'carrinho-quantidade', 'carrinho-total',
     'carrinho-desfeito', 'carrinho-desfeito-texto', 'carrinho-desfazer', 'carrinho-proposta', 'carrinho-proposta-erro', 'carrinho-recado',
     'carrinho-ver-mensagem', 'carrinho-mensagem', 'carrinho-finalizar', 'carrinho-motivo', 'carrinho-limpar', 'carrinho-fechar',
@@ -111,16 +111,17 @@ function noDaCarta(carta) {
   }
   escrever(no, {
     'carta-nome': carta.nome,
-    'carta-numero': carta.numero,
+    'carta-numero': ehDeck(carta) ? `${cartasDoDeck(carta)} cartas` : carta.numero,
     'carta-unidades': carta.quantidade > 1 ? `${carta.quantidade} un.` : '',
     'carta-idioma': carta.idioma,
-    'carta-acabamento': ACABAMENTOS[carta.acabamento],
+    'carta-acabamento': ACABAMENTOS[carta.acabamento] ?? '',
     'carta-preco': formatarBRL(carta.precoCentavos),
   });
   escreverEstado(pegar('carta-estado', no), carta.estado);
-  pegar('carta-idioma', no).title = IDIOMAS[carta.idioma];
-  pegar('carta-estado', no).title = estadoPorSigla(carta.estado).nome;
-  mostrarImagem(pegar('carta-imagem', no), carta.imagem, carta.nome, { aviso: avisoDaImagem(carta) });
+  no.dataset.deck = String(ehDeck(carta));
+  pegar('carta-idioma', no).title = IDIOMAS[carta.idioma] ?? '';
+  pegar('carta-estado', no).title = estadoPorSigla(carta.estado)?.nome ?? '';
+  mostrarImagem(pegar('carta-imagem', no), carta.imagem, carta.nome, { aviso: ehDeck(carta) ? 'Deck completo' : avisoDaImagem(carta) });
   return no;
 }
 
@@ -139,11 +140,13 @@ function desenharGrade() {
   el['vazio-loja'].hidden = cartas.length > 0;
   el['vazio-busca'].hidden = !cartas.length || visiveis.length > 0;
   el['limpar-filtros'].hidden = !filtrando;
-  el['resultado-contagem'].textContent = filtrando ? `${achadas.length} de ${contarCartas(cartas.length)}` : contarCartas(cartas.length);
+  el['resultado-contagem'].textContent = filtrando ? `${achadas.length} de ${contarAnuncios()}` : contarAnuncios();
   el['filtros-ativos'].textContent = filtrosAtivos().join(' · ');
   desenharPaginas(paginacao.total);
   marcarNoCarrinho();
 }
+
+const contarAnuncios = () => contarItens(cartas.map((carta) => ({ carta, quantidade: 1 })));
 
 /** Os filtros são só ícones: aqui aparece por extenso o que está escolhido. */
 function filtrosAtivos() {
@@ -245,21 +248,36 @@ function limparEndereco() {
 
 function desenharDetalhe() {
   const c = cartaAberta;
+  const deck = ehDeck(c);
+  el.detalhe.dataset.deck = String(deck);
+  el['detalhe-deck'].hidden = !deck;
+  escrever(el.detalhe, {
+    'detalhe-nome': c.nome,
+    'detalhe-colecao': deck ? resumoVersao(c) : c.colecao,
+    'detalhe-preco': formatarBRL(c.precoCentavos),
+    'detalhe-disponivel': plural(c.quantidade, 'disponível', 'disponíveis'),
+    'detalhe-deck-descricao': deck ? c.observacao : '',
+  });
+  if (deck) desenharDeck(el['detalhe-deck-cartas'], c.lista, { aoTocar: (l) => l.imagem && ampliar(l) });
+  else desenharDetalheDaCarta(c);
+  const pergunta = urlPergunta(loja, c, enderecoDaCarta(c.id));
+  el['detalhe-perguntar'].hidden = !pergunta;
+  if (pergunta) el['detalhe-perguntar'].href = pergunta;
+  desenharQuantidadeDoDetalhe();
+}
+
+function desenharDetalheDaCarta(c) {
   const estado = estadoPorSigla(c.estado);
   const lingua = linguaTrocada(c);
   const avisoLingua = lingua && `A imagem é da versão em ${lingua}. A carta à venda é em ${IDIOMAS[c.idioma].toLowerCase()}.`;
   const avisoVersao = `A imagem é de outra versão desta carta${lingua && `, em ${lingua}`}. O desenho pode ser diferente: peça uma foto ao vendedor.`;
   escrever(el.detalhe, {
-    'detalhe-nome': c.nome,
     'detalhe-numero': c.numero,
-    'detalhe-colecao': c.colecao,
     'detalhe-raridade': c.raridade,
     'detalhe-idioma': IDIOMAS[c.idioma],
     'detalhe-acabamento': ACABAMENTOS[c.acabamento],
     'detalhe-estado': `Estado: ${estado.nome.toLowerCase()}`,
     'detalhe-estado-descricao': `${estado.descricao}.`,
-    'detalhe-preco': formatarBRL(c.precoCentavos),
-    'detalhe-disponivel': plural(c.quantidade, 'disponível', 'disponíveis'),
     'detalhe-observacao': c.observacao,
     'detalhe-imagem-aviso': outraVersao(c) ? avisoVersao : avisoLingua,
   });
@@ -270,10 +288,6 @@ function desenharDetalhe() {
     return degrau;
   }));
   mostrarImagem(pegar('detalhe-imagem'), c.imagem, c.nome, { tamanho: 'high', alt: `Carta ${c.nome}` });
-  const pergunta = urlPergunta(loja, c, enderecoDaCarta(c.id));
-  el['detalhe-perguntar'].hidden = !pergunta;
-  if (pergunta) el['detalhe-perguntar'].href = pergunta;
-  desenharQuantidadeDoDetalhe();
 }
 
 /** O estoque foi relido com o detalhe aberto: mostra o preço e a quantidade de agora. */
@@ -327,8 +341,9 @@ async function compartilhar() {
   }
 }
 
-function ampliar() {
-  mostrarImagem(el['ampliada-imagem'], cartaAberta.imagem, cartaAberta.nome, { tamanho: 'high', alt: `Carta ${cartaAberta.nome}`, aviso: avisoDaImagem(cartaAberta) });
+/** `carta`: a que está aberta ou uma linha do deck. */
+function ampliar({ nome, imagem }, aviso = '') {
+  mostrarImagem(el['ampliada-imagem'], imagem, nome, { tamanho: 'high', alt: `Carta ${nome}`, aviso });
   el.ampliada.showModal();
 }
 
@@ -396,15 +411,16 @@ function desenharItens(lista) {
 function desenharCarrinho() {
   const lista = linhas(itens, cartas);
   const { quantidade, centavos } = totais(lista);
+  const contados = contarItens(lista);
   desenharItens(lista);
   // Antes de a loja carregar ainda não dá para conferir: mostra o que estava guardado.
   const contagem = carregada ? quantidade : itens.reduce((n, i) => n + i.quantidade, 0);
   const total = carregada ? centavos : itens.reduce((n, i) => n + i.quantidade * i.precoCentavos, 0);
   el['barra-carrinho'].hidden = !contagem && !avisosDoCarrinho.length;
-  el['carrinho-contador'].textContent = contarCartas(contagem);
+  el['carrinho-contador'].textContent = carregada ? contados : contarCartas(contagem);
   el['barra-total'].textContent = formatarBRL(total);
   mostrarRecado(el['carrinho-recado-barra'], avisosDoCarrinho.length ? 'confira as mudanças' : recadoDaBarra);
-  el['carrinho-quantidade'].textContent = contarCartas(quantidade);
+  el['carrinho-quantidade'].textContent = contados;
   el['carrinho-total'].textContent = formatarBRL(centavos);
   el['carrinho-vazio'].hidden = lista.length > 0;
   el['carrinho-lista'].hidden = !lista.length;
@@ -504,7 +520,7 @@ el['tentar-novamente'].addEventListener('click', carregar);
 el['detalhe-adicionar'].addEventListener('click', () => mudarNoDetalhe(1));
 el['detalhe-mais'].addEventListener('click', () => mudarNoDetalhe(1));
 el['detalhe-menos'].addEventListener('click', () => mudarNoDetalhe(-1));
-el['detalhe-ampliar'].addEventListener('click', ampliar);
+el['detalhe-ampliar'].addEventListener('click', () => ampliar(cartaAberta, avisoDaImagem(cartaAberta)));
 el['detalhe-compartilhar'].addEventListener('click', compartilhar);
 el.detalhe.addEventListener('close', limparEndereco);
 el['abrir-carrinho'].addEventListener('click', abrirCarrinho);

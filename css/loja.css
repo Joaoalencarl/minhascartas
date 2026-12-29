@@ -111,6 +111,14 @@
 .ampliada .figura { width: min(100%, (100dvh - 32px) * 63 / 88); max-width: 600px; }
 .ampliada button:focus-visible { outline-color: #fff; outline-offset: -6px; }
 
+/* Deck: a lista de cartas no lugar da imagem única */
+.detalhe-deck { display: grid; grid-column: 1 / -1; gap: 12px; min-width: 0; }
+.detalhe-deck .detalhe-observacao { white-space: pre-line; }
+.cartao[data-deck="true"] .cartao-linha:not(.suave), .detalhe[data-deck="true"] :is(.ampliar, .detalhe-estado, .detalhe-titulo p + p, [data-testid="detalhe-numero"]) { display: none; }
+.detalhe[data-deck="true"] .detalhe-corpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+.detalhe[data-deck="true"] .detalhe-titulo { padding: 0 44px 0 0; }
+.detalhe[data-deck="true"] .detalhe-acoes { grid-column: 1 / -1; }
+
 /* Carrinho: folha no celular, lateral no tablet, coluna fixa no computador */
 .carrinho { height: 94dvh; }
 .carrinho[open] { display: flex; flex-direction: column; }
