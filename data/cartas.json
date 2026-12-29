@@ -4680,6 +4680,24 @@
       "observacao": "",
       "criadoEm": "2026-12-29T01:19:19.871Z",
       "atualizadoEm": "2026-12-29T01:19:19.871Z"
+    },
+    {
+      "id": "6e17a4e5-44bf-4dcf-be68-02b9fb1c9e1c",
+      "carta": "sv05-202",
+      "nome": "Salvatore",
+      "numero": "202/162",
+      "colecao": "Forças Temporais",
+      "colecaoId": "sv05",
+      "raridade": "Ultra Rara",
+      "imagem": "https://assets.tcgdex.net/pt/sv/sv05/202",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "estado": "NM",
+      "precoCentavos": 1849,
+      "quantidade": 1,
+      "observacao": "",
+      "criadoEm": "2026-12-29T11:33:19.594Z",
+      "atualizadoEm": "2026-12-29T11:33:19.594Z"
     }
   ]
 }
