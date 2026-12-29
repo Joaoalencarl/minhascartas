@@ -49,6 +49,25 @@ export function urlImagem(base, tamanho = 'low') {
   return segura ? `${segura}/${tamanho}.webp` : '';
 }
 
+/** Língua da imagem no TCGdex para cada idioma da loja. */
+export const LINGUA_DA_IMAGEM = { PT: 'pt', EN: 'en', JP: 'ja' };
+const NOMES_DE_LINGUA = { pt: 'português', en: 'inglês', ja: 'japonês', es: 'espanhol', fr: 'francês', it: 'italiano', de: 'alemão' };
+
+/** Em que língua está a imagem ("inglês"), se não for a da carta; senão, ''. */
+export function linguaTrocada({ imagem, idioma }) {
+  const segura = imagemSegura(imagem);
+  if (!segura) return '';
+  const lingua = segura.slice(ORIGEM_IMAGENS.length).split('/')[0];
+  if (lingua === LINGUA_DA_IMAGEM[idioma]) return '';
+  return possui(NOMES_DE_LINGUA, lingua) ? NOMES_DE_LINGUA[lingua] : 'outra língua';
+}
+
+/** Aviso curto que vai sobre a imagem. */
+export function avisoDaImagem(carta) {
+  const lingua = linguaTrocada(carta);
+  return lingua && `Imagem em ${lingua}`;
+}
+
 /** Devolve a carta normalizada ou null se algum campo essencial for inválido. */
 export function validarCarta(bruta) {
   if (!ehObjeto(bruta)) return null;

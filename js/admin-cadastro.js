@@ -1,7 +1,7 @@
 // Aba "Cadastrar": busca no catálogo, formulário da carta e tabela de referência de preço.
 import { converterParaCentavos, euroEmReais } from './cambio.js';
 import { formatarBRL, interpretarPreco, numeroBR } from './dinheiro.js';
-import { ACABAMENTOS, ESTADOS, QUANTIDADE_MAXIMA, resumoVersao } from './dominio.js';
+import { ACABAMENTOS, ESTADOS, linguaTrocada, QUANTIDADE_MAXIMA, resumoVersao } from './dominio.js';
 import { avisar, clonar, comEspera, escrever, escreverEstado, mostrarImagem, mostrarRecado, pegar } from './dom.js';
 import { editarCarta, excluirCarta, incluirCarta } from './estoque.js';
 import { ordenar } from './filtros.js';
@@ -128,6 +128,9 @@ export function iniciarCadastro(painel) {
       nova,
       detalhe,
       cancelar: new AbortController(),
+      imagem: dados.imagem,
+      detalhando: null, // promessa do detalhe do catálogo
+      procura: null, // promessa da imagem no idioma escolhido
       precoDigitado: Boolean(valores.preco), // o preço já salvo é uma escolha do vendedor: a referência não mexe nele
       resultado: null,
       reaisPorEuro: null,
@@ -135,7 +138,6 @@ export function iniciarCadastro(painel) {
       falha: '', // por que a última consulta à Jornada não trouxe preço
     };
     escrever(form, { 'cad-nome': dados.nome, 'cad-colecao': [dados.colecao, dados.numero, dados.raridade].filter(Boolean).join(' · ') });
-    mostrarImagem(pegar('cad-imagem'), dados.imagem, dados.nome, { alt: `Carta ${dados.nome}` });
     for (const [nome, campo] of Object.entries(campos)) campo.value = valores[nome] ?? '';
     campos.quantidade.min = nova ? 1 : 0;
     for (const [sigla, { radio }] of linhas) radio.checked = sigla === valores.estado;
@@ -147,9 +149,34 @@ export function iniciarCadastro(painel) {
     pegar('cad-nome').tabIndex = -1;
     pegar('cad-nome').focus({ preventScroll: true });
     scrollTo({ top: 0 });
+    desenharImagem();
     desenharTabela();
+    aberta.detalhando = detalhe ? Promise.resolve(detalhe) : tcgdex.detalhar(dados.carta, aberta.cancelar.signal).catch(() => null);
+    procurarImagem();
     carregarEstimativa(aberta);
     carregarPreco(aberta);
+  }
+
+  function desenharImagem() {
+    const { dados, imagem } = aberta;
+    mostrarImagem(pegar('cad-imagem'), imagem, dados.nome, { alt: `Carta ${dados.nome}` });
+    const lingua = linguaTrocada({ imagem, idioma: campos.idioma.value });
+    pegar('cad-imagem-aviso').textContent = lingua && `Imagem em ${lingua}. A loja avisa o comprador.`;
+  }
+
+  /** Busca a imagem no idioma escolhido ou, sem ela, em outra língua. A que já foi salva é mantida. */
+  function procurarImagem() {
+    const alvo = aberta;
+    const idioma = campos.idioma.value;
+    const { signal } = alvo.cancelar;
+    const mesma = alvo.dados.imagem && alvo.dados.idioma === idioma;
+    const procura = (async () => {
+      const achada = await (mesma ? alvo.dados.imagem : alvo.detalhando.then((d) => d?.acharImagem(idioma, signal)).catch(() => ''));
+      if (signal.aborted || alvo.procura !== procura) return; // já escolheu outro idioma
+      if (achada) alvo.imagem = achada;
+      desenharImagem();
+    })();
+    alvo.procura = procura;
   }
 
   function fechar() {
@@ -168,7 +195,8 @@ export function iniciarCadastro(painel) {
     if (campos.quantidade.value.trim() === '' || !Number.isInteger(quantidade) || quantidade < minimo || quantidade > QUANTIDADE_MAXIMA) {
       throw new Error(`A quantidade precisa ser um número inteiro de ${minimo} a ${QUANTIDADE_MAXIMA}.`);
     }
-    const { id, carta, nome, numero, colecao, colecaoId, raridade, imagem, criadoEm } = aberta.dados;
+    const { id, carta, nome, numero, colecao, colecaoId, raridade, criadoEm } = aberta.dados;
+    const { imagem } = aberta;
     const agora = new Date().toISOString();
     return {
       id, carta, nome, numero, colecao, colecaoId, raridade, imagem,
@@ -189,6 +217,8 @@ export function iniciarCadastro(painel) {
       mostrarRecado(pegar('cad-erro'), '');
       try {
         const carta = lerCampos();
+        await alvo.procura; // salvou antes de a imagem chegar
+        carta.imagem = alvo.imagem;
         const mudar = (json) => (alvo.nova ? incluirCarta(json, carta, alvo.tentativa) : editarCarta(json, alvo.dados, carta));
         await painel.gravarCartas((json) => {
           const novo = mudar(json);
@@ -304,7 +334,7 @@ export function iniciarCadastro(painel) {
   async function carregarEstimativa(alvo) {
     const { signal } = alvo.cancelar;
     const [detalhe, reaisPorEuro] = await Promise.all([
-      alvo.detalhe ?? tcgdex.detalhar(alvo.dados.carta, signal).catch(() => null),
+      alvo.detalhando,
       euroEmReais({ armazenamento: painel.armazenamento }),
     ]);
     if (signal.aborted) return;
@@ -360,6 +390,7 @@ export function iniciarCadastro(painel) {
   pegar('cad-mais').addEventListener('click', () => somarQuantidade(1));
   campos.preco.addEventListener('input', () => (aberta.precoDigitado = campos.preco.value.trim() !== ''));
   for (const nome of ['idioma', 'acabamento']) campos[nome].addEventListener('change', desenharTabela);
+  campos.idioma.addEventListener('change', procurarImagem);
   campos['nm-manual'].addEventListener('input', desenharTabela);
   pegar('ref-atualizar').addEventListener('click', () => carregarPreco(aberta, true));
 

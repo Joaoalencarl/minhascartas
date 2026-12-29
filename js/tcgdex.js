@@ -1,10 +1,13 @@
 // Catálogo TCGdex: busca em pt e en, une por id e prefere pt.
 import { interpretarBusca, normalizarNumero } from './busca.js';
-import { API_TCGDEX } from './config.js';
-import { imagemSegura } from './dominio.js';
+import { API_TCGDEX, ORIGEM_IMAGENS } from './config.js';
+import { imagemSegura, LINGUA_DA_IMAGEM } from './dominio.js';
 import { normalizar } from './texto.js';
 
 const LINGUAS = ['pt', 'en'];
+// Quando falta a imagem na língua da carta, vale a primeira destas que existir.
+const OUTRAS_LINGUAS = ['pt', 'en', 'es', 'fr', 'it', 'de'];
+const TEMPO_DA_IMAGEM = 6000;
 const MAXIMO_RESULTADOS = 60;
 const ID_CARTA = /^[^\s/\\]{1,60}$/;
 // Promos não têm total impresso: o número sai sozinho ("056", não "056/225").
@@ -61,7 +64,19 @@ function acabamentosDe(carta) {
   return ordem.filter((a) => lista.includes(a));
 }
 
-export function criarTcgdex({ fetch: buscarHttp = (...a) => globalThis.fetch(...a) } = {}) {
+/** Se a imagem abre. Usa <img>, e não fetch, porque a política da página só libera imagens desse endereço. */
+function imagemAbre(url, signal) {
+  return new Promise((resolver) => {
+    const img = new Image();
+    const limite = AbortSignal.any([AbortSignal.timeout(TEMPO_DA_IMAGEM), ...(signal ? [signal] : [])]);
+    limite.addEventListener('abort', () => resolver(false));
+    img.onload = () => resolver(true);
+    img.onerror = () => resolver(false);
+    img.src = url;
+  });
+}
+
+export function criarTcgdex({ fetch: buscarHttp = (...a) => globalThis.fetch(...a), imagemExiste = imagemAbre } = {}) {
   const cache = new Map();
 
   /** JSON, ou null em 404. */
@@ -100,6 +115,36 @@ export function criarTcgdex({ fetch: buscarHttp = (...a) => globalThis.fetch(...
       }
     }
     return mapa;
+  }
+
+  /**
+   * "me/mep/037": onde a imagem fica dentro de cada língua, ou '' se não der para saber.
+   * O catálogo guarda imagens que não lista na carta; por isso o caminho é montado e depois conferido.
+   */
+  async function caminhoDaImagem(carta, conhecida, linguaDoSet, signal) {
+    if (conhecida) return conhecida.slice(ORIGEM_IMAGENS.length).replace(/^[^/]+\//, '');
+    const colecao = await ler(`/${linguaDoSet}/sets/${encodeURIComponent(carta.set.id)}`, signal);
+    // As galerias (TG, GG) ficam na pasta da coleção principal.
+    const pasta = carta.set.id.replace(/^(swsh[\d.]+)(tg|gg)$/, '$1');
+    return colecao?.serie?.id ? `${colecao.serie.id}/${pasta}/${carta.localId}` : '';
+  }
+
+  /** Imagem na língua do idioma pedido ou, sem ela, em outra. '' se não houver nenhuma. */
+  async function acharImagem({ pt, en }, idioma, signal) {
+    const listadas = { pt: imagemSegura(pt?.image), en: imagemSegura(en?.image) };
+    const preferida = LINGUA_DA_IMAGEM[idioma];
+    // Em japonês a numeração é outra: montar o caminho levaria à carta errada.
+    const ordem = [...new Set([preferida, ...OUTRAS_LINGUAS])].filter((l) => l !== 'ja');
+    if (listadas[preferida]) return listadas[preferida];
+    const caminho = await caminhoDaImagem(pt ?? en, listadas.pt || listadas.en, pt ? 'pt' : 'en', signal).catch(() => '');
+    for (const lingua of ordem) {
+      if (listadas[lingua]) return listadas[lingua];
+      if (!caminho || (lingua === 'pt' && !pt) || (lingua === 'en' && !en)) continue;
+      const base = imagemSegura(`${ORIGEM_IMAGENS}${lingua}/${caminho}`);
+      if (base && (await imagemExiste(`${base}/low.webp`, signal))) return base;
+      if (signal?.aborted) return '';
+    }
+    return '';
   }
 
   /** `respostas`: vários pares [cartas em pt, cartas em en]. */
@@ -203,6 +248,7 @@ export function criarTcgdex({ fetch: buscarHttp = (...a) => globalThis.fetch(...
         imagem: imagemSegura(pt?.image) || imagemSegura(en?.image),
         acabamentos: acabamentosDe(carta),
         minimoEur: (acabamento) => minimoCardmarket(carta, acabamento),
+        acharImagem: (idioma, sinal) => acharImagem({ pt, en }, idioma, sinal),
       };
     },
   };

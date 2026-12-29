@@ -73,6 +73,8 @@
 .detalhe-titulo p { font-size: 1rem; }
 .detalhe-titulo p > span { display: block; }
 .detalhe-titulo b { font-weight: 400; }
+.detalhe-titulo .imagem-aviso { font-size: .875rem; }
+.ampliar:has([data-sem-imagem]) + .detalhe-titulo .imagem-aviso { display: none; }
 .detalhe-estado, .detalhe-acoes { grid-column: 1 / -1; }
 .detalhe-estado { display: grid; gap: 8px; min-width: 0; }
 .escala { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }

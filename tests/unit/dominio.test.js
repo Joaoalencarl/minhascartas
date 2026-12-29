@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { imagemSegura, resumoVersao, urlImagem, validarCarta, validarCartas, validarLoja } from '../../js/dominio.js';
+import { avisoDaImagem, imagemSegura, linguaTrocada, resumoVersao, urlImagem, validarCarta, validarCartas, validarLoja } from '../../js/dominio.js';
 import { CARTA } from './apoio.js';
 
 test('aceita a carta do contrato sem mudar nada', () => assert.deepEqual(validarCarta(CARTA), CARTA));
@@ -37,3 +37,12 @@ test('loja: completa o que faltar com o padrão', () => {
 });
 
 test('resumo da versão', () => assert.equal(resumoVersao(CARTA), 'PT · NM · Holo'));
+
+test('avisa quando a imagem é de outra língua', () => {
+  const com = (lingua, idioma) => ({ idioma, imagem: `https://assets.tcgdex.net/${lingua}/me/mep/050` });
+  for (const [lingua, idioma] of [['pt', 'PT'], ['en', 'EN'], ['ja', 'JP']]) assert.equal(avisoDaImagem(com(lingua, idioma)), '');
+  assert.equal(avisoDaImagem(com('de', 'PT')), 'Imagem em alemão');
+  assert.equal(avisoDaImagem(com('pt', 'EN')), 'Imagem em português');
+  assert.equal(linguaTrocada(com('xx', 'PT')), 'outra língua');
+  assert.equal(linguaTrocada({ idioma: 'PT', imagem: '' }), '');
+});

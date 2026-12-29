@@ -3,7 +3,7 @@ import { criarArmazenamento } from './armazenamento.js';
 import { adicionar, contarCartas, definirQuantidade, linhas, quantidadeNoCarrinho, reconciliar, remover, totais, validarCarrinho } from './carrinho.js';
 import { ARQUIVO_CARTAS, ARQUIVO_LOJA, PREFIXO } from './config.js';
 import { formatarBRL, interpretarPreco } from './dinheiro.js';
-import { ACABAMENTOS, ESTADOS, estadoPorSigla, IDIOMAS, LOJA_PADRAO, resumoVersao, validarCartas, validarLoja } from './dominio.js';
+import { ACABAMENTOS, avisoDaImagem, ESTADOS, estadoPorSigla, IDIOMAS, linguaTrocada, LOJA_PADRAO, resumoVersao, validarCartas, validarLoja } from './dominio.js';
 import { avisar, clonar, escrever, escreverEstado, mostrarImagem, mostrarRecado, pegar, prepararDialogo } from './dom.js';
 import { colecoesDe, filtrar, ordenar } from './filtros.js';
 import { plural } from './texto.js';
@@ -115,7 +115,7 @@ function noDaCarta(carta) {
   escreverEstado(pegar('carta-estado', no), carta.estado);
   pegar('carta-idioma', no).title = IDIOMAS[carta.idioma];
   pegar('carta-estado', no).title = estadoPorSigla(carta.estado).nome;
-  mostrarImagem(pegar('carta-imagem', no), carta.imagem, carta.nome);
+  mostrarImagem(pegar('carta-imagem', no), carta.imagem, carta.nome, { aviso: avisoDaImagem(carta) });
   return no;
 }
 
@@ -178,6 +178,7 @@ function limparEndereco() {
 function desenharDetalhe() {
   const c = cartaAberta;
   const estado = estadoPorSigla(c.estado);
+  const lingua = linguaTrocada(c);
   escrever(el.detalhe, {
     'detalhe-nome': c.nome,
     'detalhe-numero': c.numero,
@@ -190,6 +191,7 @@ function desenharDetalhe() {
     'detalhe-preco': formatarBRL(c.precoCentavos),
     'detalhe-disponivel': plural(c.quantidade, 'disponível', 'disponíveis'),
     'detalhe-observacao': c.observacao,
+    'detalhe-imagem-aviso': lingua && `A imagem é da versão em ${lingua}. A carta à venda é em ${IDIOMAS[c.idioma].toLowerCase()}.`,
   });
   el['detalhe-escala'].replaceChildren(...ESTADOS.map(({ sigla }) => {
     const degrau = document.createElement('span');
@@ -256,7 +258,7 @@ async function compartilhar() {
 }
 
 function ampliar() {
-  mostrarImagem(el['ampliada-imagem'], cartaAberta.imagem, cartaAberta.nome, { tamanho: 'high', alt: `Carta ${cartaAberta.nome}` });
+  mostrarImagem(el['ampliada-imagem'], cartaAberta.imagem, cartaAberta.nome, { tamanho: 'high', alt: `Carta ${cartaAberta.nome}`, aviso: avisoDaImagem(cartaAberta) });
   el.ampliada.showModal();
 }
 

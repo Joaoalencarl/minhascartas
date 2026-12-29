@@ -18,18 +18,21 @@ export function escreverEstado(elemento, sigla, texto = sigla) {
   elemento.textContent = texto;
 }
 
-/** Mostra a imagem ou, sem ela, o verso ilustrado com o nome da carta. */
-export function mostrarImagem(img, base, nome, { tamanho = 'low', alt = '' } = {}) {
+/** Mostra a imagem ou, sem ela, o verso ilustrado com o nome da carta. `aviso` vai escrito sobre a imagem. */
+export function mostrarImagem(img, base, nome, { tamanho = 'low', alt = '', aviso = '' } = {}) {
   const figura = img.closest('.figura');
   const url = urlImagem(base, tamanho);
   const usarVerso = () => {
     img.onerror = null;
     img.removeAttribute('src');
+    delete figura.dataset.aviso;
     figura.dataset.semImagem = nome;
   };
   img.alt = alt;
   if (!url) return usarVerso();
   delete figura.dataset.semImagem;
+  if (aviso) figura.dataset.aviso = aviso;
+  else delete figura.dataset.aviso;
   if (img.getAttribute('src') === url) return undefined;
   img.onerror = usarVerso;
   img.src = url;

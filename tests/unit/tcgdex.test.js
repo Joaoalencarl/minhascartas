@@ -135,3 +135,46 @@ test('câmbio: guarda 12 h, recusa valor absurdo e aceita ficar sem', async () =
   assert.equal(converterParaCentavos(null, 6), null);
   assert.equal(converterParaCentavos(0.001, 6), 1);
 });
+
+/** `linguas`: em quais o catálogo lista a carta; `existem`: imagens que abrem mesmo sem estar listadas. */
+async function acharImagem(idioma, { carta, linguas = ['pt', 'en'], existem = [] }) {
+  const pedidas = [];
+  const t = criarTcgdex({
+    fetch: fetchFalso((u) => {
+      const [, , lingua, tipo] = u.pathname.split('/');
+      if (tipo === 'sets') return resposta(200, { ...carta.set, serie: { id: carta.serie } });
+      return linguas.includes(lingua) ? resposta(200, { ...carta, image: carta.imagens?.[lingua] }) : resposta(404, {});
+    }),
+    imagemExiste: async (url) => {
+      pedidas.push(url);
+      return existem.some((e) => url === `${IMG}/${e}/low.webp`);
+    },
+  });
+  return { imagem: await (await t.detalhar(carta.id)).acharImagem(idioma), pedidas };
+}
+const PROMO = { id: 'mep-050', localId: '050', name: 'Tepig', serie: 'me', set: colecao('mep', 'MEP', 0) };
+
+test('imagem: usa a do idioma da carta sem conferir nada', async () => {
+  const carta = { ...PROMO, imagens: { pt: `${IMG}/pt/me/mep/050`, en: `${IMG}/en/me/mep/050` } };
+  assert.deepEqual(await acharImagem('EN', { carta }), { imagem: carta.imagens.en, pedidas: [] });
+  assert.deepEqual(await acharImagem('PT', { carta }), { imagem: carta.imagens.pt, pedidas: [] });
+  assert.deepEqual(await acharImagem('JP', { carta }), { imagem: carta.imagens.pt, pedidas: [] });
+});
+
+test('imagem: sem a do idioma, acha a de outra língua mesmo que o catálogo não a liste', async () => {
+  assert.equal((await acharImagem('PT', { carta: PROMO, existem: ['de/me/mep/050'] })).imagem, `${IMG}/de/me/mep/050`);
+  assert.equal((await acharImagem('PT', { carta: PROMO, existem: ['de/me/mep/050', 'en/me/mep/050'] })).imagem, `${IMG}/en/me/mep/050`);
+  const nada = await acharImagem('JP', { carta: PROMO });
+  assert.equal(nada.imagem, '');
+  assert.ok(nada.pedidas.every((u) => !u.includes('/ja/'))); // a numeração japonesa é outra
+});
+
+test('imagem: galerias ficam na pasta da coleção principal', async () => {
+  const carta = { id: 'swsh9tg-TG17', localId: 'TG17', name: 'Mimikyu VMAX', serie: 'swsh', set: colecao('swsh9tg', 'Galeria', 30) };
+  assert.equal((await acharImagem('PT', { carta, existem: ['pt/swsh/swsh9/TG17'] })).imagem, `${IMG}/pt/swsh/swsh9/TG17`);
+});
+
+test('imagem: carta que não saiu em português não recebe imagem em português', async () => {
+  const carta = { ...PROMO, imagens: { en: `${IMG}/en/me/mep/050` } };
+  assert.deepEqual(await acharImagem('PT', { carta, linguas: ['en'], existem: ['pt/me/mep/050'] }), { imagem: carta.imagens.en, pedidas: [] });
+});

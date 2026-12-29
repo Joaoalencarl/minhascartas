@@ -243,7 +243,7 @@
       "colecao": "Destinos de Paldea",
       "colecaoId": "sv04.5",
       "raridade": "Rara",
-      "imagem": "https://assets.tcgdex.net/pt/sv/sv04.5/037",
+      "imagem": "https://assets.tcgdex.net/en/sv/sv04.5/037",
       "idioma": "EN",
       "acabamento": "holo",
       "estado": "NM",
@@ -251,7 +251,7 @@
       "quantidade": 3,
       "observacao": "Versão Trick or Trade, com selo de abóbora do Pikachu.",
       "criadoEm": "2026-12-28T23:48:19.405Z",
-      "atualizadoEm": "2026-12-28T23:48:19.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "29aa5f97-6d5b-4629-b955-91a6f299dc15",
@@ -297,7 +297,7 @@
       "colecao": "VMAX Climax",
       "colecaoId": "S8b",
       "raridade": "Rara Dupla",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/ja/S/S8b/076",
       "idioma": "JP",
       "acabamento": "holo",
       "estado": "NM",
@@ -305,7 +305,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:22.405Z",
-      "atualizadoEm": "2026-12-28T23:48:22.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "7c12742c-5ad4-4f2f-b390-71dbe209beeb",
@@ -315,7 +315,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/de/me/mep/054",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -323,7 +323,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:23.405Z",
-      "atualizadoEm": "2026-12-28T23:48:23.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "ab37104f-f4ff-4415-8b1d-cdf021450424",
@@ -333,7 +333,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/de/me/mep/053",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -341,7 +341,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:24.405Z",
-      "atualizadoEm": "2026-12-28T23:48:24.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "e0e15caf-565a-4915-b910-ecb50891444e",
@@ -351,7 +351,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/de/me/mep/052",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -359,7 +359,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:25.405Z",
-      "atualizadoEm": "2026-12-28T23:48:25.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "cb2e07ac-7ac2-4493-847d-558ff6e0777f",
@@ -369,7 +369,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/de/me/mep/051",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -377,7 +377,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:26.405Z",
-      "atualizadoEm": "2026-12-28T23:48:26.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "d8449e65-e6eb-4894-9762-e0243b5c83d5",
@@ -387,7 +387,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/de/me/mep/050",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -395,7 +395,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:27.405Z",
-      "atualizadoEm": "2026-12-28T23:48:27.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "6149d65f-0267-4d1d-865f-c1ecc8c0facf",
@@ -405,7 +405,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/de/me/mep/049",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -413,7 +413,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:28.405Z",
-      "atualizadoEm": "2026-12-28T23:48:28.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "582d7a98-9e32-4b6f-992d-8e49326b7757",
@@ -423,7 +423,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/045",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -431,7 +431,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:29.405Z",
-      "atualizadoEm": "2026-12-28T23:48:29.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "afe17b20-fbc3-4906-8877-3c1e6cd95e9f",
@@ -441,7 +441,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/044",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -449,7 +449,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:30.405Z",
-      "atualizadoEm": "2026-12-28T23:48:30.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "929a871c-51e1-4879-93b5-571a123ea90d",
@@ -459,7 +459,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/043",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -467,7 +467,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:31.405Z",
-      "atualizadoEm": "2026-12-28T23:48:31.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "da1f88a1-19c5-432a-9f36-15e0d84b0c5f",
@@ -477,7 +477,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/042",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -485,7 +485,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:32.405Z",
-      "atualizadoEm": "2026-12-28T23:48:32.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "df9d6f7e-f1ba-4c7e-b645-74d37c79a3b2",
@@ -495,7 +495,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/041",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -503,7 +503,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:33.405Z",
-      "atualizadoEm": "2026-12-28T23:48:33.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "cd5a3dd5-3fbf-4d3b-85f5-5e973e503baa",
@@ -513,7 +513,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/040",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -521,7 +521,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:34.405Z",
-      "atualizadoEm": "2026-12-28T23:48:34.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "94540d57-c8a0-419f-b03c-fdb61f3b280b",
@@ -531,7 +531,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/039",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -539,7 +539,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:35.405Z",
-      "atualizadoEm": "2026-12-28T23:48:35.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "e98a8301-09df-4159-ac9e-a378581202bb",
@@ -549,7 +549,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/038",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -557,7 +557,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:36.405Z",
-      "atualizadoEm": "2026-12-28T23:48:36.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "e9fd6e2e-6d79-4a29-b37a-dc92c3a32f12",
@@ -567,7 +567,7 @@
       "colecao": "MEP Black Star Promos",
       "colecaoId": "mep",
       "raridade": "Promo",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/037",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -575,7 +575,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:48:37.405Z",
-      "atualizadoEm": "2026-12-28T23:48:37.405Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "f32be823-4ead-448c-8c0d-8385535b195e",
@@ -783,7 +783,7 @@
       "colecao": "Astros Cintilantes Galeria de Treinador",
       "colecaoId": "swsh9tg",
       "raridade": "Ultra Rara",
-      "imagem": "",
+      "imagem": "https://assets.tcgdex.net/pt/swsh/swsh9/TG17",
       "idioma": "PT",
       "acabamento": "holo",
       "estado": "NM",
@@ -791,7 +791,7 @@
       "quantidade": 1,
       "observacao": "",
       "criadoEm": "2026-12-28T23:55:32.112Z",
-      "atualizadoEm": "2026-12-28T23:55:32.112Z"
+      "atualizadoEm": "2026-12-29T00:09:30.032Z"
     },
     {
       "id": "9fc554d1-9ab8-43e4-b08c-1fb339874c07",

@@ -152,8 +152,15 @@ select {
   content: attr(data-sem-imagem); position: absolute; inset: 37.5% 12.5%; display: grid; place-items: center;
   color: var(--tinta); font: 600 8.6cqi/1.1 var(--letra); text-align: center; overflow: hidden;
 }
+/* Imagem de outra língua: data-aviso="Imagem em inglês" */
+.figura[data-aviso]::before {
+  content: attr(data-aviso); position: absolute; inset: auto 0 0; padding: 4px;
+  background: rgb(17 24 39 / .88); color: #fff; font: 500 max(.75rem, 4.5cqi)/1.25 var(--letra); text-align: center;
+}
 /* miniatura: o nome já está ao lado e aqui ficaria ilegível */
-@container (max-width: 90px) { .figura[data-sem-imagem]::after { content: none; } }
+@container (max-width: 90px) { .figura[data-sem-imagem]::after, .figura[data-aviso]::before { content: none; } }
+.imagem-aviso { color: var(--tinta-suave); font-size: .875rem; }
+.imagem-aviso:empty { display: none; }
 
 /* Recados dentro da página */
 .recado { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--raio); background: var(--cinza); font-size: .9375rem; }

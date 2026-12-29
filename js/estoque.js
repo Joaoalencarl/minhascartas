@@ -2,7 +2,7 @@
 import { QUANTIDADE_MAXIMA, validarCarta } from './dominio.js';
 import { ErroMescla, mudancasDe } from './mescla.js';
 
-const ROTULOS = { idioma: 'o idioma', acabamento: 'o acabamento', estado: 'o estado', precoCentavos: 'o preço', quantidade: 'a quantidade', observacao: 'a observação' };
+const ROTULOS = { idioma: 'o idioma', acabamento: 'o acabamento', estado: 'o estado', precoCentavos: 'o preço', quantidade: 'a quantidade', observacao: 'a observação', imagem: 'a imagem' };
 
 function abrir(json) {
   if (json === null) return { versao: 1, cartas: [] };

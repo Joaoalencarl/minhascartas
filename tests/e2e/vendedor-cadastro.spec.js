@@ -69,6 +69,19 @@ test.describe('busca no catálogo', () => {
     expect(pedido).toMatch(UUID);
   });
 
+  test('a imagem acompanha o idioma; sem ela, usa outra língua e avisa', async ({ painel, mundo }) => {
+    for (const l of ['pt', 'en']) mundo.catalogo.cartas[l].find((c) => c.id === 'sv03.5-199').image = undefined;
+    mundo.imagensQuebradas.push('/pt/sv/sv03.5/199/', '/en/sv/sv03.5/199/', '/es/', '/fr/', '/it/');
+    await painel.escolherCarta();
+    await expect(painel.t('cad-imagem')).toHaveAttribute('src', /\/de\/sv\/sv03\.5\/199\//);
+    await expect(painel.t('cad-imagem-aviso')).toContainText('Imagem em alemão');
+
+    mundo.imagensQuebradas.splice(1, 1); // agora a em inglês abre
+    await painel.t('cad-idioma').selectOption('EN');
+    await expect(painel.t('cad-imagem')).toHaveAttribute('src', /\/en\/sv\/sv03\.5\/199\//);
+    await expect(painel.t('cad-imagem-aviso')).toBeHidden();
+  });
+
   test('link da Liga leva o nome da carta e nada é consultado lá', async ({ painel }) => {
     await painel.escolherCarta();
     const destino = new URL(await painel.t('ref-liga').getAttribute('href'));

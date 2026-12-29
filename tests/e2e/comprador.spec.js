@@ -115,6 +115,37 @@ test.describe('vitrine', () => {
   });
 });
 
+test.describe('imagem de outra língua', () => {
+  const EMPRESTADA = { ...CHARIZARD, imagem: CHARIZARD.imagem.replace('/pt/', '/de/') };
+  test.use({ inicial: { cartas: [EMPRESTADA, PIKACHU], loja: LOJA } });
+
+  test('avisa na vitrine, no detalhe e na ampliada, e só nessa carta', async ({ vitrine, page }) => {
+    const t = (id) => vitrine.t(id);
+    await vitrine.abrir(2);
+    const figura = (no) => no.locator('.figura');
+    await expect(figura(vitrine.carta(EMPRESTADA.nome))).toHaveAttribute('data-aviso', 'Imagem em alemão');
+    await expect(figura(vitrine.carta(PIKACHU.nome))).not.toHaveAttribute('data-aviso');
+
+    await vitrine.abrirDetalhe(EMPRESTADA.nome);
+    await expect(t('detalhe-imagem-aviso')).toHaveText('A imagem é da versão em alemão. A carta à venda é em português.');
+    await t('detalhe-ampliar').click();
+    await expect(figura(t('ampliada'))).toHaveAttribute('data-aviso', 'Imagem em alemão');
+    await page.keyboard.press('Escape');
+    await t('detalhe-fechar').click();
+
+    await vitrine.abrirDetalhe(PIKACHU.nome);
+    await expect(t('detalhe-imagem-aviso')).toBeHidden();
+  });
+
+  test('se a imagem não abrir, o aviso some junto', async ({ vitrine, mundo }) => {
+    mundo.imagensQuebradas.push('/de/');
+    await vitrine.abrir(2);
+    await vitrine.abrirDetalhe(EMPRESTADA.nome);
+    await expect(vitrine.t('detalhe').locator('.figura')).toHaveAttribute('data-sem-imagem', EMPRESTADA.nome);
+    await expect(vitrine.t('detalhe-imagem-aviso')).toBeHidden();
+  });
+});
+
 test.describe('loja vazia', () => {
   test.use({ inicial: { cartas: [], loja: LOJA } });
 

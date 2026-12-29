@@ -50,7 +50,7 @@ Há também o link "Ver na Liga" (`https://www.ligapokemon.com.br/?view=cards/se
 { "versao": 1, "cartas": [ { "id": "uuid", "carta": "sv03.5-199", "nome": "Charizard ex", "numero": "199/165", "colecao": "151", "colecaoId": "sv03.5", "raridade": "Ilustração Rara Especial", "imagem": "https://assets.tcgdex.net/pt/sv/sv03.5/199", "idioma": "PT", "acabamento": "holo", "estado": "NM", "precoCentavos": 145000, "quantidade": 1, "observacao": "", "criadoEm": "ISO", "atualizadoEm": "ISO" } ] }
 ```
 `idioma`: PT, EN, JP. `acabamento`: normal, holo, reverse_holo, pokeball, masterball, first_edition. `quantidade: 0` = vendida (não aparece na vitrine).
-Imagem: base + `/low.webp` (grade) ou `/high.webp` (detalhe). Sem imagem ou com erro: verso ilustrado próprio com o nome da carta.
+Imagem: base + `/low.webp` (grade) ou `/high.webp` (detalhe). A base vem na língua do `idioma`; se não existir, na primeira de pt, en, es, fr, it, de que abrir (o TCGdex guarda imagens que não lista). A língua está no próprio endereço: se for diferente do `idioma`, a loja avisa "Imagem em …" na grade, no detalhe (`detalhe-imagem-aviso`) e na ampliada, e o painel em `cad-imagem-aviso`. Sem imagem ou com erro: verso ilustrado próprio com o nome da carta.
 Produção começa **vazia**. Cartas de exemplo só em `tests/`.
 
 ## 4. Segurança
