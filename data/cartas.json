@@ -4698,6 +4698,24 @@
       "observacao": "",
       "criadoEm": "2026-12-29T11:33:19.594Z",
       "atualizadoEm": "2026-12-29T11:33:19.594Z"
+    },
+    {
+      "id": "2fa278e5-af43-4a1d-a0e5-48cc4213accf",
+      "carta": "sm115-68",
+      "nome": "Jessie & James",
+      "numero": "68/68",
+      "colecao": "Destinos Ocultos",
+      "colecaoId": "sm115",
+      "raridade": "Ultra Rare",
+      "imagem": "https://assets.tcgdex.net/en/sm/sm115/68",
+      "idioma": "PT",
+      "acabamento": "normal",
+      "estado": "SP",
+      "precoCentavos": 65000,
+      "quantidade": 1,
+      "observacao": "",
+      "criadoEm": "2026-12-29T11:35:27.290Z",
+      "atualizadoEm": "2026-12-29T11:35:27.290Z"
     }
   ]
 }
