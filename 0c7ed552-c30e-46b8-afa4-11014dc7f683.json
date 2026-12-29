@@ -1,0 +1,21 @@
+{
+  "pedido": "0c7ed552-c30e-46b8-afa4-11014dc7f683",
+  "carta": "mep-067",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 130625,
+  "atualizadoEm": "2026-12-29T11:12:23.512Z",
+  "mercado": {
+    "centavos": 1000,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 1000,
+      "anuncios": 2
+    }
+  ]
+}
