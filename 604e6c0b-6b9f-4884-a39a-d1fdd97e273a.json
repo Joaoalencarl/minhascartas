@@ -1,0 +1,21 @@
+{
+  "pedido": "604e6c0b-6b9f-4884-a39a-d1fdd97e273a",
+  "carta": "sv05-202",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 128620,
+  "atualizadoEm": "2026-12-29T11:32:50.859Z",
+  "mercado": {
+    "centavos": 1900,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 1900,
+      "anuncios": 1
+    }
+  ]
+}
