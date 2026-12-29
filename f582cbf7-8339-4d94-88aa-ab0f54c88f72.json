@@ -1,0 +1,28 @@
+{
+  "pedido": "f582cbf7-8339-4d94-88aa-ab0f54c88f72",
+  "carta": "sv02-276",
+  "status": "ok",
+  "mensagem": "",
+  "jornadaId": 127418,
+  "atualizadoEm": "2026-12-29T11:29:28.744Z",
+  "mercado": {
+    "centavos": 4445,
+    "tipo": "ask"
+  },
+  "skus": [
+    {
+      "condicao": "near_mint",
+      "idioma": "EN",
+      "acabamento": "holo",
+      "menorCentavos": 4470,
+      "anuncios": 1
+    },
+    {
+      "condicao": "near_mint",
+      "idioma": "PT",
+      "acabamento": "holo",
+      "menorCentavos": 4445,
+      "anuncios": 3
+    }
+  ]
+}
