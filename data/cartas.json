@@ -1148,10 +1148,10 @@
       "acabamento": "holo",
       "estado": "NM",
       "precoCentavos": 800,
-      "quantidade": 1,
+      "quantidade": 0,
       "observacao": "",
       "criadoEm": "2026-12-29T00:21:26.204Z",
-      "atualizadoEm": "2026-12-29T00:21:26.204Z"
+      "atualizadoEm": "2026-12-30T11:14:01.186Z"
     },
     {
       "id": "88780d24-db93-4504-b7e1-7606b9c146d6",
@@ -4916,6 +4916,15 @@
       "imagem": "https://assets.tcgdex.net/pt/sv/sv08/087",
       "precoCentavos": 100,
       "vendidaEm": "2026-12-30T11:13:52.622Z"
+    },
+    {
+      "cartaId": "391686e6-91cb-44ce-a544-74c89699cbbc",
+      "nome": "Fomantis",
+      "numero": "085/084",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me05/085",
+      "precoCentavos": 800,
+      "vendidaEm": "2026-12-30T11:14:01.186Z"
     }
   ]
 }
