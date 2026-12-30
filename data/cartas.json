@@ -914,10 +914,10 @@
       "acabamento": "holo",
       "estado": "NM",
       "precoCentavos": 1500,
-      "quantidade": 1,
+      "quantidade": 0,
       "observacao": "",
       "criadoEm": "2026-12-29T00:21:13.204Z",
-      "atualizadoEm": "2026-12-29T00:21:13.204Z"
+      "atualizadoEm": "2026-12-30T11:14:10.121Z"
     },
     {
       "id": "d2346405-3ffd-4ac8-b21a-d5a0ef395bcd",
@@ -4925,6 +4925,15 @@
       "imagem": "https://assets.tcgdex.net/pt/me/me05/085",
       "precoCentavos": 800,
       "vendidaEm": "2026-12-30T11:14:01.186Z"
+    },
+    {
+      "cartaId": "f3c0947b-c98f-4c04-9c39-fb7cc219b240",
+      "nome": "Chespin",
+      "numero": "087/086",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me04/087",
+      "precoCentavos": 1500,
+      "vendidaEm": "2026-12-30T11:14:10.121Z"
     }
   ]
 }
