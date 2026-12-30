@@ -842,10 +842,10 @@
       "acabamento": "holo",
       "estado": "NM",
       "precoCentavos": 3100,
-      "quantidade": 1,
+      "quantidade": 0,
       "observacao": "",
       "criadoEm": "2026-12-29T00:21:09.204Z",
-      "atualizadoEm": "2026-12-29T00:21:09.204Z"
+      "atualizadoEm": "2026-12-30T11:14:25.646Z"
     },
     {
       "id": "a0f8c40b-a34e-4f06-b492-2577c9866c7a",
@@ -4934,6 +4934,15 @@
       "imagem": "https://assets.tcgdex.net/pt/me/me04/087",
       "precoCentavos": 1500,
       "vendidaEm": "2026-12-30T11:14:10.121Z"
+    },
+    {
+      "cartaId": "47e81313-a5dd-497e-870d-4bab62a3f426",
+      "nome": "Meowth",
+      "numero": "144/128",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/30th/144",
+      "precoCentavos": 3100,
+      "vendidaEm": "2026-12-30T11:14:25.646Z"
     }
   ]
 }
