@@ -4717,5 +4717,196 @@
       "criadoEm": "2026-12-29T11:38:53.568Z",
       "atualizadoEm": "2026-12-29T11:38:53.568Z"
     }
+  ],
+  "vendas": [
+    {
+      "cartaId": "12c4aa24-64a9-4728-914b-55b6b11ab58a",
+      "nome": "Balão de Ar",
+      "numero": "166/132",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me01/166",
+      "precoCentavos": 1199,
+      "vendidaEm": "2026-12-29T13:13:03.185Z"
+    },
+    {
+      "cartaId": "cbd765fb-cfed-48f0-b2df-1cfbbafc9374",
+      "nome": "Zekrom do N",
+      "numero": "031",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/en/me/mep/031",
+      "precoCentavos": 4499,
+      "vendidaEm": "2026-12-29T13:13:16.345Z"
+    },
+    {
+      "cartaId": "92a96f9e-7e73-42ba-9574-5a9eae090e3b",
+      "nome": "Phantump",
+      "numero": "6/145",
+      "versao": "PT · NM · Normal",
+      "imagem": "https://assets.tcgdex.net/pt/sm/sm2/6",
+      "precoCentavos": 100,
+      "vendidaEm": "2026-12-29T13:43:43.068Z"
+    },
+    {
+      "cartaId": "d2346405-3ffd-4ac8-b21a-d5a0ef395bcd",
+      "nome": "Shedinja",
+      "numero": "144/132",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me01/144",
+      "precoCentavos": 1479,
+      "vendidaEm": "2026-12-29T13:43:50.511Z"
+    },
+    {
+      "cartaId": "15bd7704-cfb6-4eaa-bea5-113f661d60dd",
+      "nome": "Show da Roxie",
+      "numero": "121/086",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me04/121",
+      "precoCentavos": 7700,
+      "vendidaEm": "2026-12-29T13:44:01.759Z"
+    },
+    {
+      "cartaId": "67027b31-ba5f-40a1-afa2-6245416c58ed",
+      "nome": "Mega Darkrai ex",
+      "numero": "048/084",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me05/048",
+      "precoCentavos": 390,
+      "vendidaEm": "2026-12-29T13:44:09.966Z"
+    },
+    {
+      "cartaId": "7514593b-5702-423b-959b-ed5fba1e510b",
+      "nome": "Beedrill ex",
+      "numero": "003/086",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me04/003",
+      "precoCentavos": 400,
+      "vendidaEm": "2026-12-29T13:44:21.339Z"
+    },
+    {
+      "cartaId": "0391b74a-07f5-4362-a7a9-b247ae17c37f",
+      "nome": "Mimikyu",
+      "numero": "042/094",
+      "versao": "PT · NM · Reverse Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me02/042",
+      "precoCentavos": 29,
+      "vendidaEm": "2026-12-30T10:15:56.347Z"
+    },
+    {
+      "cartaId": "59d00505-94e4-4480-a7cf-80783b13d0d9",
+      "nome": "Mimikyu",
+      "numero": "097/193",
+      "versao": "PT · NM · Reverse Holo",
+      "imagem": "https://assets.tcgdex.net/pt/sv/sv02/097",
+      "precoCentavos": 12,
+      "vendidaEm": "2026-12-30T10:16:18.869Z"
+    },
+    {
+      "cartaId": "3a8c0a4b-f8fd-4754-9b38-65dc90c5fd6f",
+      "nome": "Wooper",
+      "numero": "155",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/en/sv/svp/155",
+      "precoCentavos": 80,
+      "vendidaEm": "2026-12-30T10:16:34.260Z"
+    },
+    {
+      "cartaId": "000d5c35-aee1-4902-927b-362f11915e56",
+      "nome": "Quagsire",
+      "numero": "156",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/sv/svp/156",
+      "precoCentavos": 100,
+      "vendidaEm": "2026-12-30T10:16:47.003Z"
+    },
+    {
+      "cartaId": "2bebaa33-6f12-40b2-921d-2f928e343279",
+      "nome": "Zona de Neutralização",
+      "numero": "060/064",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/sv/sv06.5/060",
+      "precoCentavos": 1890,
+      "vendidaEm": "2026-12-30T10:17:04.871Z"
+    },
+    {
+      "cartaId": "c55d24d1-39b2-4f01-aa59-850ef7dd460e",
+      "nome": "Estudante de Paldea",
+      "numero": "231/091",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/sv/sv04.5/231",
+      "precoCentavos": 500,
+      "vendidaEm": "2026-12-30T10:17:48.649Z"
+    },
+    {
+      "cartaId": "f19197aa-5ca1-4b1d-ad07-baaf8a326abb",
+      "nome": "Hype da Emcee",
+      "numero": "220/182",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/sv/sv10/220",
+      "precoCentavos": 1800,
+      "vendidaEm": "2026-12-30T10:17:58.443Z"
+    },
+    {
+      "cartaId": "ba9d22e9-12e0-44a2-b213-5a4a2d84538e",
+      "nome": "Poppy",
+      "numero": "220/197",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/sv/sv03/220",
+      "precoCentavos": 1500,
+      "vendidaEm": "2026-12-30T10:31:14.538Z"
+    },
+    {
+      "cartaId": "67d5c5e5-f483-48a8-8ee3-403e0585c02f",
+      "nome": "Pesquisa de Professores",
+      "numero": "024/025",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/swsh/cel25/24",
+      "precoCentavos": 2500,
+      "vendidaEm": "2026-12-30T10:31:34.667Z"
+    },
+    {
+      "cartaId": "c8cfa65f-5368-4ae8-a3a0-a1574b5ab918",
+      "nome": "Encorajamento da Rose",
+      "numero": "114/088",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me03/114",
+      "precoCentavos": 4350,
+      "vendidaEm": "2026-12-30T10:31:44.757Z"
+    },
+    {
+      "cartaId": "e846bcb1-43fa-415e-93da-8c41d4979ceb",
+      "nome": "Barganha do Ten. Surge",
+      "numero": "170/132",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/me/me01/170",
+      "precoCentavos": 879,
+      "vendidaEm": "2026-12-30T10:31:53.255Z"
+    },
+    {
+      "cartaId": "59a45f71-dd2c-4f76-864f-2c4a5f79fbf6",
+      "nome": "Flaaffy",
+      "numero": "TG03/TG30",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/swsh/swsh12/TG03",
+      "precoCentavos": 5950,
+      "vendidaEm": "2026-12-30T10:32:05.686Z"
+    },
+    {
+      "cartaId": "a739fe67-7d5d-4f12-a022-dcf1267e7863",
+      "nome": "Brilho da Elesa",
+      "numero": "147/159",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/swsh/swsh12.5/147",
+      "precoCentavos": 10990,
+      "vendidaEm": "2026-12-30T10:34:07.989Z"
+    },
+    {
+      "cartaId": "f488c6dc-6e2a-4c03-9ec7-f1124ca1bcc1",
+      "nome": "Braixen",
+      "numero": "TG01/TG30",
+      "versao": "PT · NM · Holo",
+      "imagem": "https://assets.tcgdex.net/pt/swsh/swsh12/TG01",
+      "precoCentavos": 7400,
+      "vendidaEm": "2026-12-30T10:34:23.459Z"
+    }
   ]
 }
