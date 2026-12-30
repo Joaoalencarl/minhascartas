@@ -3632,10 +3632,10 @@
       "acabamento": "normal",
       "estado": "NM",
       "precoCentavos": 100,
-      "quantidade": 1,
+      "quantidade": 0,
       "observacao": "",
       "criadoEm": "2026-12-29T01:03:56.343Z",
-      "atualizadoEm": "2026-12-29T01:03:56.343Z"
+      "atualizadoEm": "2026-12-30T11:13:52.622Z"
     },
     {
       "id": "bcf998d5-0290-4f16-8bab-3f46472ec5b8",
@@ -4907,6 +4907,15 @@
       "imagem": "https://assets.tcgdex.net/pt/swsh/swsh12/TG01",
       "precoCentavos": 7400,
       "vendidaEm": "2026-12-30T10:34:23.459Z"
+    },
+    {
+      "cartaId": "d015ba84-dbc9-4b64-8d9a-cece7b9533d7",
+      "nome": "Dedenne",
+      "numero": "087/191",
+      "versao": "PT · NM · Normal",
+      "imagem": "https://assets.tcgdex.net/pt/sv/sv08/087",
+      "precoCentavos": 100,
+      "vendidaEm": "2026-12-30T11:13:52.622Z"
     }
   ]
 }
