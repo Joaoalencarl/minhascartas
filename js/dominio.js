@@ -149,6 +149,23 @@ export function validarCartas(json) {
   return json.cartas.map(validarCarta).filter((c) => c && !vistas.has(c.id) && vistas.add(c.id));
 }
 
+/** Vendas já feitas: uma cópia do que foi vendido, que continua valendo se a carta mudar ou for excluída. */
+export function validarVendas(json) {
+  if (!Array.isArray(json?.vendas)) return [];
+  return json.vendas
+    .filter((v) => ehObjeto(v) && texto(v.nome) && Number.isInteger(v.precoCentavos) && v.precoCentavos >= 1 && v.precoCentavos <= PRECO_MAXIMO && texto(v.vendidaEm) && !Number.isNaN(Date.parse(v.vendidaEm)))
+    .map((v) => ({
+      cartaId: texto(v.cartaId, 100),
+      ...(ehDeck(v) && { tipo: 'deck' }),
+      nome: texto(v.nome),
+      numero: texto(v.numero, 40),
+      versao: texto(v.versao, 100),
+      imagem: imagemSegura(v.imagem),
+      precoCentavos: v.precoCentavos,
+      vendidaEm: texto(v.vendidaEm, 40),
+    }));
+}
+
 export function validarLoja(json) {
   const bruta = ehObjeto(json) ? json : {};
   const pct = ehObjeto(bruta.percentuais) ? bruta.percentuais : {};

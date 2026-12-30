@@ -39,6 +39,7 @@ Letra: Roboto variável em `assets/fontes/` (licença junto), servida pelo próp
 - Abas no topo até 1023 px; menu lateral acima.
 - Cadastro: preço, quantidade e Salvar presos embaixo. Em tela baixa (teclado aberto) deixam de ser fixos.
 - Cadastrar alterna entre "Carta avulsa" e "Deck completo". No deck, a imagem se monta ao colar a lista; tocar em uma carta escolhe a capa. Sem referência de preço.
+- Vendas: total em destaque e lista por dia, da mais nova para a mais antiga. Desfazer pede confirmação.
 - Excluir fica dentro da edição e pede confirmação. "Vendi 1" e "Repor 1" gravam na hora e oferecem Desfazer.
 - Estoque: a mesma lista vira tabela no computador, com preço e quantidade gravados ao sair do campo. Esc desiste.
 - Avisos embaixo, menos com o formulário aberto, quando vão para cima.

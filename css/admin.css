@@ -134,6 +134,16 @@ code { padding: 2px 6px; border-radius: 4px; background: var(--cinza); font-size
 .est-editar:focus-visible { outline-offset: -4px; border-radius: 10px; }
 .est-item[data-vendida="true"] .figura img { filter: grayscale(1); opacity: .7; }
 
+/* Vendas */
+.vendas { max-width: 720px; }
+.ven-titulo { font-size: 1.5rem; }
+.ven-resumo { display: grid; gap: 2px; margin-block: 12px 24px; padding: 16px; border: 1px solid var(--linha); border-radius: var(--raio-cartao); background: var(--cartao); color: var(--tinta-suave); }
+.ven-resumo strong { color: var(--tinta); font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ven-dias, .ven-dia { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.ven-dia { gap: 8px; }
+.ven-dia h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; font-size: 1.125rem; }
+.ven-dia h3 .suave { font-size: .9375rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+
 /* Loja */
 .loja-form { display: grid; gap: 18px; }
 .percentuais legend { padding: 0; font-size: 1.125rem; font-weight: 600; }

@@ -1,5 +1,5 @@
 // Mudanças no cartas.json, sempre por id e sem tocar nas outras entradas (nem nas que este código não entende).
-import { QUANTIDADE_MAXIMA, validarCarta } from './dominio.js';
+import { ehDeck, QUANTIDADE_MAXIMA, resumoVersao, validarCarta } from './dominio.js';
 import { ErroMescla, mudancasDe } from './mescla.js';
 
 const ROTULOS = { nome: 'o nome', lista: 'a decklist', idioma: 'o idioma', acabamento: 'o acabamento', estado: 'o estado', precoCentavos: 'o preço', quantidade: 'a quantidade', observacao: 'a observação', imagem: 'a imagem' };
@@ -36,7 +36,36 @@ export function editarCarta(json, base, editada) {
   return { ...arquivo, cartas: arquivo.cartas.map((c) => (c === existente ? { ...c, ...mudancas, atualizadoEm: editada.atualizadoEm } : c)) };
 }
 
-/** Vende (-1) ou repõe (+1) contando a partir do estoque atual, que pode ter mudado em outro aparelho. */
+/** O registro de uma venda: o que foi, por quanto e quando. */
+export const vendaDe = (carta, vendidaEm) => ({
+  cartaId: carta.id,
+  ...(ehDeck(carta) && { tipo: 'deck' }),
+  nome: carta.nome,
+  numero: carta.numero ?? '',
+  versao: resumoVersao(carta),
+  imagem: carta.imagem ?? '',
+  precoCentavos: carta.precoCentavos,
+  vendidaEm,
+});
+
+/** Tira uma unidade do estoque e registra a venda, na mesma gravação: uma coisa nunca fica sem a outra. */
+export function venderUnidade(json, carta, agora) {
+  const novo = somarUnidades(json, carta, -1, agora);
+  if (novo === json) return json;
+  return { ...novo, vendas: [...(json.vendas ?? []), vendaDe(achar(json, carta.id, carta.nome), agora)] };
+}
+
+/** Apaga o registro e devolve a unidade ao estoque, se a carta ainda estiver lá. Já desfeita, não muda nada. */
+export function desfazerVenda(json, { cartaId, nome, vendidaEm }, agora) {
+  const arquivo = abrir(json);
+  const vendas = arquivo.vendas ?? [];
+  const i = vendas.findIndex((v) => v?.cartaId === cartaId && v.vendidaEm === vendidaEm);
+  if (i < 0) return json;
+  const existe = arquivo.cartas.some((c) => c?.id === cartaId);
+  return { ...(existe ? somarUnidades(json, { id: cartaId, nome }, 1, agora) : arquivo), vendas: vendas.toSpliced(i, 1) };
+}
+
+/** Soma ou tira unidades contando a partir do estoque atual, que pode ter mudado em outro aparelho. */
 export function somarUnidades(json, { id, nome }, delta, agora) {
   const arquivo = abrir(json);
   const atual = achar(arquivo, id, nome);

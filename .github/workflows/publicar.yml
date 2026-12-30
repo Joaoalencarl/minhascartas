@@ -42,6 +42,8 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html admin.html css js assets data _site/
+          # O comprador não precisa das vendas: ficam fora do arquivo que a vitrine baixa.
+          jq 'del(.vendas)' data/cartas.json > _site/data/cartas.json
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

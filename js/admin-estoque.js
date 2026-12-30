@@ -2,7 +2,7 @@
 import { formatarBRL, interpretarPreco, numeroBR } from './dinheiro.js';
 import { ACABAMENTOS, cartasDoDeck, ehDeck, QUANTIDADE_MAXIMA } from './dominio.js';
 import { avisar, clonar, escrever, escreverEstado, mostrarImagem, pegar } from './dom.js';
-import { editarCarta, resumir, somarUnidades } from './estoque.js';
+import { desfazerVenda, editarCarta, resumir, somarUnidades, venderUnidade } from './estoque.js';
 import { combinaBusca, ordenar } from './filtros.js';
 import { plural } from './texto.js';
 
@@ -43,24 +43,30 @@ export function iniciarEstoque(painel, { editar }) {
     }
   }
 
-  /** Vende (-1) ou repõe (+1) e oferece desfazer. */
-  async function somar(carta, delta, { desfazendo = false } = {}) {
+  /** Vende (-1) ou repõe (+1) e oferece desfazer. `desfazendo`: a hora da operação anterior, que esta cancela. */
+  async function somar(carta, delta, desfazendo = '') {
     const { id, nome } = carta;
     if (pendentes.has(id)) return;
     const vender = delta < 0;
-    const operacao = `${id} ${delta}`;
+    const operacao = `${id} ${delta} ${desfazendo}`;
     const atual = () => painel.cartas.find((c) => c.id === id);
     // Se a tela já mostra a tentativa anterior gravada, este toque é uma venda nova.
     if (atual()?.atualizadoEm === tentativas.get(operacao)) tentativas.delete(operacao);
     const agora = tentativas.get(operacao) ?? new Date().toISOString();
     tentativas.set(operacao, agora);
-    const gravou = await gravar(id, (json) => somarUnidades(json, carta, delta, agora), `${vender ? 'Vende' : 'Repõe'} 1 ${nome}`);
+    const mudar = (json) => {
+      if (vender && !desfazendo) return venderUnidade(json, carta, agora);
+      if (desfazendo && !vender) return desfazerVenda(json, { cartaId: id, nome, vendidaEm: desfazendo }, agora);
+      return somarUnidades(json, carta, delta, agora);
+    };
+    const acao = desfazendo ? `Desfaz a ${vender ? 'reposição' : 'venda'} de` : vender ? 'Vende' : 'Repõe';
+    const gravou = await gravar(id, mudar, `${acao} 1 ${nome}`);
     devolverFoco(id);
     if (!gravou) return;
     tentativas.delete(operacao);
     const restam = atual()?.quantidade ?? 0;
     const saldo = restam ? `${restam === 1 ? 'resta' : 'restam'} ${restam}` : 'saiu da vitrine';
-    const desfazer = { rotulo: 'Desfazer', fazer: () => somar(carta, -delta, { desfazendo: true }) };
+    const desfazer = { rotulo: 'Desfazer', fazer: () => somar(carta, -delta, agora) };
     if (desfazendo) avisar(`${nome}: desfeito. ${restam ? plural(restam, 'unidade', 'unidades') : 'Continua vendida'}.`);
     else if (vender) avisar(`${nome}: vendida 1, ${saldo}.`, 'ok', desfazer);
     else avisar(`${nome} voltou para a vitrine, com ${plural(restam, 'unidade', 'unidades')}.`, 'ok', desfazer);

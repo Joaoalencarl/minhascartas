@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { base64ParaTexto, textoParaBase64 } from '../../js/base64.js';
 import { editarLoja } from '../../js/dados-loja.js';
-import { validarLoja } from '../../js/dominio.js';
-import { editarCarta, excluirCarta, incluirCarta, somarUnidades, resumir } from '../../js/estoque.js';
+import { validarLoja, validarVendas } from '../../js/dominio.js';
+import { desfazerVenda, editarCarta, excluirCarta, incluirCarta, resumir, somarUnidades, venderUnidade } from '../../js/estoque.js';
 import { criarGithub } from '../../js/github.js';
 import { ErroMescla } from '../../js/mescla.js';
 import { validarToken } from '../../js/token.js';
@@ -114,6 +114,26 @@ test('mudanças no estoque preservam o que não conhecem', () => {
   assert.deepEqual(excluirCarta(json, 'nada'), json);
   assert.throws(() => incluirCarta({ cartas: 'x' }, CARTA), /Nada foi alterado/);
   assert.deepEqual(resumir([CARTA, PIKACHU, { ...ADAMO, quantidade: 0 }]), { anuncios: 2, unidades: 4, vendidas: 1, centavos: 148750 });
+});
+
+test('venda: registra o preço gravado, resiste a repetição e se desfaz uma vez só', () => {
+  const json = { versao: 1, cartas: [{ ...CARTA, precoCentavos: 99900 }] };
+  const vendido = venderUnidade(json, CARTA, '2026-12-30T10:00:00.000Z');
+  assert.equal(vendido.cartas[0].quantidade, 0);
+  assert.deepEqual(vendido.vendas, [{ cartaId: 'a1', nome: 'Charizard ex', numero: '199/165', versao: 'PT · NM · Holo', imagem: CARTA.imagem, precoCentavos: 99900, vendidaEm: '2026-12-30T10:00:00.000Z' }]);
+  assert.deepEqual(validarVendas(vendido), vendido.vendas);
+  assert.equal(venderUnidade(vendido, CARTA, '2026-12-30T10:00:00.000Z'), vendido);
+  assert.throws(() => venderUnidade(vendido, CARTA, 'DEPOIS'), /já está vendida/);
+  const [venda] = vendido.vendas;
+  const desfeito = desfazerVenda(vendido, venda, 'DEPOIS');
+  assert.deepEqual([desfeito.cartas[0].quantidade, desfeito.vendas], [1, []]);
+  assert.equal(desfazerVenda(desfeito, venda, 'OUTRA'), desfeito);
+  // excluir ou editar a carta não apaga a venda
+  const semCarta = excluirCarta(vendido, 'a1');
+  assert.equal(semCarta.vendas.length, 1);
+  assert.deepEqual(desfazerVenda(semCarta, venda, 'DEPOIS'), { versao: 1, cartas: [], vendas: [] });
+  assert.deepEqual(validarVendas({ vendas: [null, { nome: 'x' }, { ...venda, precoCentavos: -1 }, { ...venda, vendidaEm: 'ontem' }] }), []);
+  assert.deepEqual(validarVendas(null), []);
 });
 
 test('editar: carta vendida no celular continua vendida quando o notebook muda só o preço', () => {

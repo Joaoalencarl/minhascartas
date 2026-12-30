@@ -3,16 +3,17 @@ import { iniciarCadastro } from './admin-cadastro.js';
 import { iniciarDeck } from './admin-deck.js';
 import { iniciarEstoque } from './admin-estoque.js';
 import { iniciarLoja } from './admin-loja.js';
+import { iniciarVendas } from './admin-vendas.js';
 import { criarArmazenamento } from './armazenamento.js';
 import { cifrar, cofreValido, decifrar, SENHA_MINIMA, SenhaIncorreta } from './cofre.js';
 import { ARQUIVO_CARTAS, ARQUIVO_LOJA } from './config.js';
-import { LOJA_PADRAO, validarCartas, validarLoja } from './dominio.js';
+import { LOJA_PADRAO, validarCartas, validarLoja, validarVendas } from './dominio.js';
 import { comEspera, mostrarRecado, pegar } from './dom.js';
 import { criarGithub, ErroGithub } from './github.js';
 import { validarToken } from './token.js';
 
 const TELAS = ['tela-configurar', 'tela-entrar', 'tela-painel'];
-const ABAS = ['cadastrar', 'estoque', 'loja'];
+const ABAS = ['cadastrar', 'estoque', 'vendas', 'loja'];
 const armazenamento = criarArmazenamento();
 
 /** Estado do painel. O token só existe dentro de `github`, em memória. */
@@ -20,6 +21,7 @@ const painel = {
   armazenamento,
   github: null,
   cartas: [],
+  vendas: [],
   loja: LOJA_PADRAO,
   abrirAba,
   confirmar,
@@ -33,6 +35,7 @@ const painel = {
         // Mesmo recusada, a gravação leu a versão nova: o Estoque precisa mostrá-la para a carta ser reaberta.
         if (Array.isArray(lido?.cartas)) {
           painel.cartas = validarCartas(lido);
+          painel.vendas = validarVendas(lido);
           desenharCartas();
         }
       }
@@ -46,6 +49,7 @@ const painel = {
 function desenharCartas() {
   estoque.desenhar();
   cadastro.desenharUltimas();
+  vendas.desenhar();
 }
 
 let fila = Promise.resolve();
@@ -58,6 +62,7 @@ function emFila(tarefa) {
 const deck = iniciarDeck(painel);
 const cadastro = iniciarCadastro(painel, { deck });
 const estoque = iniciarEstoque(painel, { editar: cadastro.editar });
+const vendas = iniciarVendas(painel);
 const dadosDaLoja = iniciarLoja(painel);
 
 // ---------------------------------------------------------------- telas
@@ -85,6 +90,7 @@ async function abrirPainel(token) {
   const github = criarGithub({ token });
   const [cartas, loja] = await Promise.all([github.lerJson(ARQUIVO_CARTAS), github.lerJson(ARQUIVO_LOJA)]);
   painel.cartas = cartas.json ? validarCartas(cartas.json) : [];
+  painel.vendas = validarVendas(cartas.json);
   painel.loja = validarLoja(loja.json);
   painel.github = github;
   desenharCartas();
@@ -100,6 +106,7 @@ function sair() {
   cadastro.limparBusca();
   painel.github = null;
   painel.cartas = [];
+  painel.vendas = [];
   painel.loja = LOJA_PADRAO;
   mostrarTela('tela-entrar');
   pegar('entrar-senha').focus();

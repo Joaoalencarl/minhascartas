@@ -86,6 +86,7 @@
     <div class="largura abas" role="tablist" aria-label="Seções do painel">
       <button type="button" role="tab" id="aba-cadastrar" data-testid="aba-cadastrar" aria-controls="painel-cadastrar" aria-selected="true"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Cadastrar</button>
       <button type="button" role="tab" id="aba-estoque" data-testid="aba-estoque" aria-controls="painel-estoque" aria-selected="false"><svg class="icone" aria-hidden="true"><use href="#i-caixa"/></svg>Estoque</button>
+      <button type="button" role="tab" id="aba-vendas" data-testid="aba-vendas" aria-controls="painel-vendas" aria-selected="false"><svg class="icone" aria-hidden="true"><use href="#i-dinheiro"/></svg>Vendas</button>
       <button type="button" role="tab" id="aba-loja" data-testid="aba-loja" aria-controls="painel-loja" aria-selected="false"><svg class="icone" aria-hidden="true"><use href="#i-loja"/></svg>Loja</button>
     </div>
   </header>
@@ -280,6 +281,16 @@
       </div>
     </section>
 
+    <section class="vendas" id="painel-vendas" role="tabpanel" aria-labelledby="aba-vendas" hidden>
+      <h2 class="ven-titulo">Vendas</h2>
+      <p class="ven-resumo">Total vendido <strong data-testid="ven-total"></strong> <span data-testid="ven-quantidade"></span></p>
+      <div class="ven-dias" data-testid="ven-dias"></div>
+      <div class="vazio" data-testid="ven-vazio" hidden>
+        <h2>Nenhuma venda ainda</h2>
+        <p>Toque em "Vendi 1" no Estoque e a carta aparece aqui, com o preço e a data.</p>
+      </div>
+    </section>
+
     <section id="painel-loja" role="tabpanel" aria-labelledby="aba-loja" hidden>
       <form class="loja-form" data-testid="loja-form" novalidate>
         <h2>Dados da loja</h2>
@@ -375,6 +386,25 @@
     <input class="est-campo" data-testid="est-campo-quantidade" type="number" inputmode="numeric" min="0" max="999" step="1" autocomplete="off">
     <button type="button" class="est-editar" data-testid="est-editar"><svg class="icone" aria-hidden="true"><use href="#i-lapis"/></svg></button>
     <button type="button" class="botao botao-claro" data-testid="est-vender"></button>
+  </li>
+</template>
+
+<template id="tpl-dia">
+  <section class="ven-dia" data-testid="ven-dia">
+    <h3><span data-testid="ven-dia-nome"></span> <span class="suave" data-testid="ven-dia-total"></span></h3>
+    <ul class="lista" data-testid="ven-dia-lista"></ul>
+  </section>
+</template>
+
+<template id="tpl-venda">
+  <li class="ultima" data-testid="venda">
+    <span class="figura"><img data-testid="ven-imagem" alt="" width="245" height="337" loading="lazy" decoding="async"></span>
+    <div>
+      <p class="est-nome" data-testid="ven-nome"></p>
+      <p class="suave" data-testid="ven-versao"></p>
+      <p class="est-numeros"><strong class="preco" data-testid="ven-preco"></strong> <span class="suave" data-testid="ven-hora"></span></p>
+    </div>
+    <button type="button" class="botao botao-claro" data-testid="ven-desfazer">Desfazer</button>
   </li>
 </template>
 
