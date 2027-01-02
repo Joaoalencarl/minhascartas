@@ -3,6 +3,7 @@ import { interpretarBusca, normalizarNumero } from './busca.js';
 import { API_TCGDEX, ORIGEM_IMAGENS } from './config.js';
 import { energiaBasica } from './deck.js';
 import { imagemSegura, LINGUA_DA_IMAGEM } from './dominio.js';
+import { enderecosDaImagem } from './imagens.js';
 import { normalizar } from './texto.js';
 
 const LINGUAS = ['pt', 'en'];
@@ -80,6 +81,10 @@ function imagemAbre(url, signal) {
   });
 }
 
+/** Se a imagem abre em algum dos endereços; responde assim que o primeiro abrir. */
+const abreEmAlgum = (base, existe) =>
+  Promise.any(enderecosDaImagem(base).map(async (url) => (await existe(url)) || Promise.reject())).then(() => true, () => false);
+
 export function criarTcgdex({ fetch: buscarHttp = (...a) => globalThis.fetch(...a), imagemExiste = imagemAbre } = {}) {
   const cache = new Map();
 
@@ -145,7 +150,7 @@ export function criarTcgdex({ fetch: buscarHttp = (...a) => globalThis.fetch(...
       if (listadas[lingua]) return listadas[lingua];
       if (!caminho || (lingua === 'pt' && !pt) || (lingua === 'en' && !en)) continue;
       const base = imagemSegura(`${ORIGEM_IMAGENS}${lingua}/${caminho}`);
-      if (base && (await imagemExiste(`${base}/low.webp`, signal))) return base;
+      if (base && (await abreEmAlgum(base, (url) => imagemExiste(url, signal)))) return base;
       if (signal?.aborted) return '';
     }
     return '';

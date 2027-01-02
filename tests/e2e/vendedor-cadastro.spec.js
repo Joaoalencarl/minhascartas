@@ -21,7 +21,7 @@ test.describe('busca no catálogo', () => {
     await expect(painel.resultado('Charizard', '4')).toHaveCount(1);
     await painel.resultado('Charizard ex', '199').scrollIntoViewIfNeeded();
     expect(await imagemDe(painel.resultado('Charizard ex', '199').getByTestId('resultado-imagem')))
-      .toBe('https://assets.tcgdex.net/pt/sv/sv03.5/199/low.webp');
+      .toBe('https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEW/MEW_199_R_PT_SM.png');
   });
 
   test('por "199/165": só a carta da coleção com 165', async ({ painel }) => {
@@ -61,7 +61,7 @@ test.describe('busca no catálogo', () => {
     await painel.escolherCarta();
     expect(await conteudo(painel.t('cad-nome'))).toBe('Charizard ex');
     expect(await conteudo(painel.t('cad-colecao'))).toContain('151');
-    expect(await imagemDe(painel.t('cad-imagem'))).toMatch(/^https:\/\/assets\.tcgdex\.net\/pt\/sv\/sv03\.5\/199\/(low|high)\.webp$/);
+    expect(await imagemDe(painel.t('cad-imagem'))).toBe('https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEW/MEW_199_R_PT_SM.png');
 
     await expect.poll(() => mundo.github.disparos.length).toBe(1);
     const { ref, carta, pedido } = mundo.github.disparos[0];
@@ -71,14 +71,14 @@ test.describe('busca no catálogo', () => {
 
   test('a imagem acompanha o idioma; sem ela, usa outra língua e avisa', async ({ painel, mundo }) => {
     for (const l of ['pt', 'en']) mundo.catalogo.cartas[l].find((c) => c.id === 'sv03.5-199').image = undefined;
-    mundo.imagensQuebradas.push('/pt/sv/sv03.5/199/', '/en/sv/sv03.5/199/', '/es/', '/fr/', '/it/');
+    mundo.imagensQuebradas.push('_PT_SM', '_EN_SM', '/SV3PT5/', '/pt/sv/', '/en/sv/', '/es/', '/fr/', '/it/');
     await painel.escolherCarta();
     await expect(painel.t('cad-imagem')).toHaveAttribute('src', /\/de\/sv\/sv03\.5\/199\//);
     await expect(painel.t('cad-imagem-aviso')).toContainText('Imagem em alemão');
 
     mundo.imagensQuebradas.splice(1, 1); // agora a em inglês abre
     await painel.t('cad-idioma').selectOption('EN');
-    await expect(painel.t('cad-imagem')).toHaveAttribute('src', /\/en\/sv\/sv03\.5\/199\//);
+    await expect(painel.t('cad-imagem')).toHaveAttribute('src', /\/MEW_199_R_EN_SM\.png$/);
     await expect(painel.t('cad-imagem-aviso')).toBeHidden();
   });
 

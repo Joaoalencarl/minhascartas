@@ -1,4 +1,5 @@
 import { test, expect, reais, imagemDe, imagensRotas, lerConversa } from '../apoio/teste.js';
+import { enderecosDaImagem } from '../../js/imagens.js';
 import { A_VENDA, ADAMO, CHARIZARD, LOJA, MEWTWO, PIKACHU, SEM_IMAGEM } from '../apoio/dados.js';
 
 const TODAS = A_VENDA.map((c) => c.nome).sort();
@@ -17,7 +18,7 @@ test.describe('vitrine', () => {
     await expect(carta.getByTestId('carta-idioma')).toHaveText(/\bPT\b|portugu/i);
     await expect(carta.getByTestId('carta-preco')).toHaveText('R$ 1.450,00');
     await carta.scrollIntoViewIfNeeded();
-    expect(await imagemDe(carta.getByTestId('carta-imagem'))).toBe(`${CHARIZARD.imagem}/low.webp`);
+    expect(await imagemDe(carta.getByTestId('carta-imagem'))).toBe('https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEW/MEW_199_R_PT_SM.png');
   });
 
   test('busca ignora acentos e maiúsculas e limpar restaura tudo', async ({ vitrine }) => {
@@ -84,7 +85,7 @@ test.describe('vitrine', () => {
     await expect(t('detalhe-preco')).toHaveText(reais(ADAMO.precoCentavos));
     await expect(t('detalhe-disponivel')).toHaveText(/(^|\D)2(\D|$)/);
     await expect(t('detalhe-observacao')).toContainText('Canto direito com desgaste leve');
-    expect(await imagemDe(t('detalhe-imagem'))).toBe(`${ADAMO.imagem}/high.webp`);
+    expect(await imagemDe(t('detalhe-imagem'))).toBe(enderecosDaImagem(ADAMO.imagem, 'high')[0]);
 
     await vitrine.tocar(t('detalhe-adicionar'));
     await expect(t('detalhe-quantidade')).toHaveText('1');
@@ -101,7 +102,7 @@ test.describe('vitrine', () => {
   });
 
   test('imagem ausente ou quebrada vira o verso ilustrado, sem ícone de erro', async ({ vitrine, mundo, page }) => {
-    mundo.imagensQuebradas.push('/base1/10/');
+    mundo.imagensQuebradas.push('/base1/10/', '/BASE1/');
     await vitrine.abrir(5);
     for (const { nome } of [MEWTWO, SEM_IMAGEM]) {
       await vitrine.carta(nome).scrollIntoViewIfNeeded();
@@ -113,6 +114,23 @@ test.describe('vitrine', () => {
     await vitrine.abrirDetalhe(MEWTWO.nome);
     await expect.poll(() => imagensRotas(page)).toEqual([]);
   });
+});
+
+test('se uma fonte de imagens cair, a foto vem da seguinte', async ({ vitrine, mundo, page, vigia }) => {
+  vigia.tolerar(/./);
+  const [limitless, oficial, catalogo] = enderecosDaImagem(CHARIZARD.imagem);
+  mundo.imagensQuebradas.push('/tpci/');
+  await vitrine.abrir(A_VENDA.length);
+  const foto = vitrine.carta(CHARIZARD.nome).getByTestId('carta-imagem');
+  await foto.scrollIntoViewIfNeeded();
+  await expect(foto).toHaveAttribute('src', oficial);
+  expect(mundo.imagensPedidas).toContain(limitless);
+
+  mundo.imagensQuebradas.push('/content-assets/');
+  await page.reload();
+  await foto.scrollIntoViewIfNeeded();
+  await expect(foto).toHaveAttribute('src', catalogo);
+  await expect.poll(() => imagensRotas(page)).toEqual([]);
 });
 
 test.describe('imagem de outra língua', () => {

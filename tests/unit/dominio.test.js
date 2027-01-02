@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { avisoDaImagem, imagemSegura, linguaTrocada, outraVersao, resumoVersao, urlImagem, validarCarta, validarCartas, validarLoja } from '../../js/dominio.js';
+import { avisoDaImagem, imagemSegura, linguaTrocada, outraVersao, resumoVersao, validarCarta, validarCartas, validarLoja } from '../../js/dominio.js';
 import { CARTA } from './apoio.js';
 
 test('aceita a carta do contrato sem mudar nada', () => assert.deepEqual(validarCarta(CARTA), CARTA));
@@ -14,12 +14,11 @@ test('recusa campos essenciais inválidos', () => {
   for (const r of [null, [], 'x', 1]) assert.equal(validarCarta(r), null);
 });
 
-test('imagem só do TCGdex', () => {
-  assert.equal(urlImagem(CARTA.imagem, 'high'), `${CARTA.imagem}/high.webp`);
+test('chave de imagem só no formato do catálogo', () => {
+  assert.equal(imagemSegura(CARTA.imagem), CARTA.imagem);
   for (const u of ['http://assets.tcgdex.net/a', 'https://assets.tcgdex.net.mal.com/a', 'https://assets.tcgdex.net/../x', 'https://assets.tcgdex.net/a?b=1', 'javascript:alert(1)', undefined]) {
     assert.equal(imagemSegura(u), '', String(u));
   }
-  assert.equal(urlImagem(''), '');
 });
 
 test('lista: descarta inválidas e repetidas, mas arquivo malformado é erro', () => {

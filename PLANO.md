@@ -17,7 +17,8 @@ Site estático, HTML + CSS + módulos ES, **sem build e sem dependências em pro
 | - | - |
 | Dados | `data/cartas.json` e `data/loja.json` no próprio repositório |
 | Gravação | painel usa a API de conteúdos do GitHub com um token do vendedor (fine-grained, só este repositório: Contents e Actions, leitura e escrita) |
-| Catálogo e imagens | TCGdex, direto do navegador (CORS liberado). Busca em `pt` e `en`, une por `id`, prefere `pt` |
+| Catálogo | TCGdex (só os dados), direto do navegador (CORS liberado). Busca em `pt` e `en`, une por `id`, prefere `pt` |
+| Imagens | Limitless TCG, depois o site oficial do Pokémon, depois o TCGdex: cada uma só é pedida se a anterior falhar (`js/imagens.js`) |
 | Preço | API Jornada Games. É **server-to-server** e bloqueia o navegador: quem chama é um workflow do GitHub Actions, com a chave no segredo `JORNADA_API_KEY` |
 | Plano B de preço | mínimo da Cardmarket (via TCGdex, EUR) convertido em BRL pela AwesomeAPI, sempre rotulado como estimativa |
 
@@ -50,12 +51,12 @@ Há também o link "Ver na Liga" (`https://www.ligapokemon.com.br/?view=cards/se
 { "versao": 1, "cartas": [ { "id": "uuid", "carta": "sv03.5-199", "nome": "Charizard ex", "numero": "199/165", "colecao": "151", "colecaoId": "sv03.5", "raridade": "Ilustração Rara Especial", "imagem": "https://assets.tcgdex.net/pt/sv/sv03.5/199", "idioma": "PT", "acabamento": "holo", "estado": "NM", "precoCentavos": 145000, "quantidade": 1, "observacao": "", "criadoEm": "ISO", "atualizadoEm": "ISO" } ] }
 ```
 `idioma`: PT, EN, JP. `acabamento`: normal, holo, reverse_holo, pokeball, masterball, first_edition. `quantidade: 0` = vendida (não aparece na vitrine).
-Imagem: base + `/low.webp` (grade) ou `/high.webp` (detalhe). A base vem na língua do `idioma`; se não existir, na primeira de pt, en, es, fr, it, de que abrir (o TCGdex guarda imagens que não lista). A língua está no próprio endereço: se for diferente do `idioma`, a loja avisa "Imagem em …" na grade, no detalhe (`detalhe-imagem-aviso`) e na ampliada, e o painel em `cad-imagem-aviso`. Sem imagem ou com erro: verso ilustrado próprio com o nome da carta.
+Imagem: o campo guarda uma chave no formato do TCGdex (língua/série/coleção/número), e `enderecosDaImagem` a traduz para os endereços das três fontes, em tamanho `low` (grade) ou `high` (detalhe). Coleção nova precisa da sigla dela em `SIGLAS`; sem isso, valem o site oficial e o TCGdex. A base vem na língua do `idioma`; se não existir, na primeira de pt, en, es, fr, it, de que abrir (o TCGdex guarda imagens que não lista). A língua está no próprio endereço: se for diferente do `idioma`, a loja avisa "Imagem em …" na grade, no detalhe (`detalhe-imagem-aviso`) e na ampliada, e o painel em `cad-imagem-aviso`. Sem imagem ou com erro: verso ilustrado próprio com o nome da carta.
 Produção começa **vazia**. Cartas de exemplo só em `tests/`.
 
 ## 4. Segurança
 - Token cifrado no aparelho: PBKDF2-SHA-256 (≥ 600 000 iterações) + AES-GCM, sal e IV aleatórios. Decifrado só em memória. Senha com 10+ caracteres. `joaoalencarl.github.io` é uma origem dividida com outros projetos, por isso nada de token em claro no `localStorage` nem no `sessionStorage`.
-- Todo texto externo entra por `textContent`/atributos, nunca `innerHTML`. Imagem só de `https://assets.tcgdex.net/`.
+- Todo texto externo entra por `textContent`/atributos, nunca `innerHTML`. Imagem só dos três endereços de `js/config.js`, montados a partir da chave; os mesmos estão na CSP.
 - CSP por `<meta>` nas duas páginas, sem `unsafe-inline`.
 - Gravação lê a versão remota mais nova, aplica a mudança por `id` e repete em conflito de `sha`: nunca sobrescreve às cegas.
 - Workflows com `permissions` mínimas e ações fixadas por SHA.

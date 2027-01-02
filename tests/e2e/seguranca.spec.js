@@ -139,7 +139,9 @@ for (const pagina of ['index.html', 'admin.html']) {
     expect(scripts).not.toContain('*');
     expect(scripts.filter((v) => /^https?:$|^data:$|^blob:$/.test(v))).toEqual([]);
     const imagens = regras['img-src'] ?? regras['default-src'];
-    expect(imagens.filter((v) => /^https?:/.test(v)).map((v) => v.replace(/\/$/, ''))).toEqual(['https://assets.tcgdex.net']);
+    expect(imagens.filter((v) => /^https?:/.test(v)).map((v) => v.replace(/\/$/, ''))).toEqual([
+      'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com', 'https://assets.pokemon.com', 'https://assets.tcgdex.net',
+    ]);
 
     expect(await page.locator('script:not([src])').count()).toBe(0);
     expect(await page.evaluate(() => [...document.querySelectorAll('*')].flatMap((e) => e.getAttributeNames().filter((n) => /^on/i.test(n))))).toEqual([]);

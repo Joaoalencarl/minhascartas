@@ -155,6 +155,8 @@ export class Mundo {
       case 'api.github.com': return this.servirGithub(req, url);
       case 'raw.githubusercontent.com': return this.servirRaw(url);
       case 'api.tcgdex.net': return this.servirTcgdex(req, url);
+      case 'limitlesstcg.nyc3.cdn.digitaloceanspaces.com':
+      case 'assets.pokemon.com':
       case 'assets.tcgdex.net': return this.servirImagem(url);
       case 'economia.awesomeapi.com.br': return this.servirCambio(url);
       case 'wa.me': {
@@ -310,7 +312,7 @@ export class Mundo {
 
   servirImagem(url) {
     this.imagensPedidas.push(url.href);
-    const conhecida = /\/(low|high)\.(webp|png|jpg)$/.test(url.pathname);
+    const conhecida = url.hostname === 'assets.tcgdex.net' ? /\/(low|high)\.webp$/.test(url.pathname) : /\.png$/.test(url.pathname);
     if (!conhecida || this.imagensQuebradas.some((q) => url.pathname.includes(q))) {
       return { status: 404, headers: CORS, body: '' };
     }

@@ -41,15 +41,10 @@ export function percentualValido(valor) {
   return Number.isInteger(valor) && valor >= 1 && valor <= 200;
 }
 
-/** Só aceita imagens do TCGdex, sem query nem caminhos estranhos. */
+/** Só aceita chaves de imagem no formato do catálogo, sem query nem caminhos estranhos. */
 export function imagemSegura(url) {
   if (typeof url !== 'string' || !url.startsWith(ORIGEM_IMAGENS)) return '';
   return /^[\w./%-]+$/.test(url.slice(ORIGEM_IMAGENS.length)) && !url.includes('..') ? url : '';
-}
-
-export function urlImagem(base, tamanho = 'low') {
-  const segura = imagemSegura(base);
-  return segura ? `${segura}/${tamanho}.webp` : '';
 }
 
 /** Língua da imagem no TCGdex para cada idioma da loja. */

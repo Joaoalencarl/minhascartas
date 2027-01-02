@@ -1,5 +1,5 @@
 // Ajudantes de DOM. Texto externo só entra por textContent ou atributo.
-import { urlImagem } from './dominio.js';
+import { enderecosDaImagem } from './imagens.js';
 
 export const pegar = (id, raiz = document) => raiz.querySelector(`[data-testid="${id}"]`);
 
@@ -18,10 +18,10 @@ export function escreverEstado(elemento, sigla, texto = sigla) {
   elemento.textContent = texto;
 }
 
-/** Mostra a imagem ou, sem ela, o verso ilustrado com o nome da carta. `aviso` vai escrito sobre a imagem. */
+/** Mostra a imagem do primeiro endereço que abrir ou, sem nenhum, o verso ilustrado com o nome da carta. `aviso` vai escrito sobre a imagem. */
 export function mostrarImagem(img, base, nome, { tamanho = 'low', alt = '', aviso = '' } = {}) {
   const figura = img.closest('.figura');
-  const url = urlImagem(base, tamanho);
+  const urls = enderecosDaImagem(base, tamanho);
   const usarVerso = () => {
     img.onerror = null;
     img.removeAttribute('src');
@@ -29,13 +29,16 @@ export function mostrarImagem(img, base, nome, { tamanho = 'low', alt = '', avis
     figura.dataset.semImagem = nome;
   };
   img.alt = alt;
-  if (!url) return usarVerso();
+  if (!urls.length) return usarVerso();
   delete figura.dataset.semImagem;
   if (aviso) figura.dataset.aviso = aviso;
   else delete figura.dataset.aviso;
-  if (img.getAttribute('src') === url) return undefined;
-  img.onerror = usarVerso;
-  img.src = url;
+  if (urls.includes(img.getAttribute('src'))) return undefined; // já aberta, ou tentando
+  const tentar = ([url, ...resto]) => {
+    img.onerror = () => (resto.length ? tentar(resto) : usarVerso());
+    img.src = url;
+  };
+  tentar(urls);
   return undefined;
 }
 
